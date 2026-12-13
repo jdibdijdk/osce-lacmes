@@ -133,6 +133,7 @@ function MediaForm({ station, media, type: newType, count, onClose }) {
       const ref = await db.files.upload(path, file, (p) => setUpload({ busy: true, progress: p }));
       if (uploaded.current) db.files.remove(uploaded.current.path);
       uploaded.current = ref;
+      if (ref.inline) toast('O Firebase Storage não está ativado: o arquivo foi guardado direto no banco (imagens são reduzidas). Para arquivos maiores, ative o Storage.', { tone: 'warn', duration: 7000 });
       set({ type: t, file: ref, name: d.name || file.name.replace(/\.[^.]+$/, ''), examName: d.examName || '' });
       setErrors((e) => ({ ...e, file: undefined }));
     } catch (e) { toast(await errMsg(e), { tone: 'bad' }); }

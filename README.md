@@ -61,7 +61,7 @@ export const firebaseConfig = {
 | **Authentication** | Clique em **Começar** (sem isso o login falha com `CONFIGURATION_NOT_FOUND`) → **Método de login** → ative **E-mail/senha**. |
 | **Authentication → Configurações → Domínios autorizados** | Se o site ficar fora de `*.web.app`/`*.firebaseapp.com` (por exemplo no GitHub Pages, `seu-usuario.github.io`), adicione o domínio. Sem isso o login dá “domínio não autorizado”. |
 | **Firestore Database** | **Criar banco de dados** (modo de produção; região `southamerica-east1` é a de São Paulo). |
-| **Storage** | **Começar** (guarda imagens, áudios, vídeos e PDFs enviados). Dependendo do plano, o Firebase pode exigir o plano Blaze (pago por uso, com cota gratuita). Sem Storage o sistema continua funcionando, só não aceita upload de arquivos; vídeos de resolução podem ser links do YouTube/Vimeo. |
+| **Storage** | **Começar** (guarda imagens, áudios, vídeos e PDFs enviados). Dependendo do plano, o Firebase pode exigir o plano Blaze (pago por uso, com cota gratuita). Sem Storage o sistema continua funcionando: **imagens e áudios/vídeos curtos (até ~650 KB, imagens são reduzidas sozinhas) são guardados direto no Firestore** e o aviso “O Firebase Storage não está ativado” aparece ao enviar; arquivos maiores e PDFs precisam do Storage. Vídeos de resolução podem ser links do YouTube/Vimeo. |
 
 ### 3. Publicar regras e site
 
@@ -120,6 +120,7 @@ Os documentos apresentados (laudo, monitor etc.) não trazem a palavra “simula
 | Sintoma | Causa e solução |
 |---|---|
 | Só aparece **“Carregando…”** (ou uma tela “Não foi possível abrir o sistema”) | Um arquivo `.js` está com erro. O mais comum é colar o trecho do console do Firebase inteiro em `js/firebase-config.js`: ali só pode haver `export const firebaseConfig = { … };` — sem `import { initializeApp } …`, sem `initializeApp(…)` e sem um segundo `const`. Abra o console do navegador (F12) para ver a linha do erro. |
+| Envio de arquivo: `storage/unknown` | O bucket do Storage não existe (Storage nunca foi ativado). Ative em **Storage → Começar** (pode exigir o plano Blaze) e publique `storage.rules`. Enquanto isso, imagens e áudios pequenos já são aceitos (veja o passo 2). |
 | Login: `CONFIGURATION_NOT_FOUND` | Em **Authentication**, clique em **Começar** e ative **E-mail/senha**. |
 | Login: domínio não autorizado | Adicione o endereço do site em **Authentication → Configurações → Domínios autorizados**. |
 | “Missing or insufficient permissions” depois do login | As regras ainda não foram publicadas (veja o passo 3). |

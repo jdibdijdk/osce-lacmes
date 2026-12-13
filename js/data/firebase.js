@@ -1,8 +1,12 @@
 // Implementação da camada de dados sobre o Firebase (Auth + Firestore + Storage).
 // Mesma interface de js/data/local.js — o resto do app não sabe qual está em uso.
 import * as F from '../../vendor/firebase.js';
+import { toInlineFile } from '../lib/inline-file.js';
 
 const EMU = { host: '127.0.0.1', auth: 9099, firestore: 8080, storage: 9199 };
+
+// Códigos que o SDK devolve quando o Storage nunca foi ativado no projeto (bucket inexistente).
+const STORAGE_MISSING = new Set(['storage/unknown', 'storage/bucket-not-found', 'storage/project-not-found', 'storage/retry-limit-exceeded']);
 
 const clean = (v) => JSON.parse(JSON.stringify(v));
 const withId = (snap) => (snap.exists() ? { id: snap.id, ...snap.data() } : null);
@@ -120,19 +124,27 @@ export function createFirebaseStore(config, { emulator = false } = {}) {
     },
 
     files: {
-      upload(path, file, onProgress) {
-        return new Promise((resolve, reject) => {
-          const r = F.ref(storage, path);
-          const task = F.uploadBytesResumable(r, file, { contentType: file.type || undefined });
-          task.on('state_changed',
-            (s) => onProgress?.(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0),
-            reject,
-            async () => resolve({
-              url: await F.getDownloadURL(r), path, name: file.name, size: file.size, contentType: file.type || '',
-            }));
-        });
+      async upload(path, file, onProgress) {
+        try {
+          return await new Promise((resolve, reject) => {
+            const r = F.ref(storage, path);
+            const task = F.uploadBytesResumable(r, file, { contentType: file.type || undefined });
+            task.on('state_changed',
+              (s) => onProgress?.(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0),
+              reject,
+              async () => resolve({
+                url: await F.getDownloadURL(r), path, name: file.name, size: file.size, contentType: file.type || '',
+              }));
+          });
+        } catch (e) {
+          if (!STORAGE_MISSING.has(e?.code)) throw e;
+          // Storage não ativado: guarda o arquivo (reduzido, se for imagem) dentro do próprio documento.
+          const inline = await toInlineFile(file);
+          onProgress?.(1);
+          return inline;
+        }
       },
-      async remove(path) { try { await F.deleteObject(F.ref(storage, path)); } catch { /* já removido */ } },
+      async remove(path) { if (!path) return; try { await F.deleteObject(F.ref(storage, path)); } catch { /* já removido */ } },
       url: (f) => f?.url || '',
     },
   };
@@ -152,7 +164,9 @@ export function firebaseErrorMessage(e) {
     'auth/operation-not-allowed': 'Login por e-mail/senha não está habilitado no Firebase (Authentication → Sign-in method).',
     'permission-denied': 'Você não tem permissão para esta ação.',
     'unavailable': 'Serviço indisponível no momento. Verifique a conexão.',
-    'storage/unauthorized': 'Sem permissão para enviar arquivos.',
+    'storage/unauthorized': 'Sem permissão para enviar arquivos. Publique as regras do Storage (storage.rules) e confira se a sua conta é de coordenador.',
+    'storage/unauthenticated': 'Entre de novo para enviar arquivos.',
+    'storage/object-not-found': 'Arquivo não encontrado no Storage.',
     'storage/canceled': 'Envio cancelado.',
     'storage/quota-exceeded': 'Cota de armazenamento do Firebase excedida.',
   };
