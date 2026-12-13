@@ -4,7 +4,7 @@ Sistema web para montar e aplicar provas OSCE: **provas → cabines → caso, do
 
 - **Sem build para publicar**: é um site estático (HTML + módulos ES + Preact). Basta servir a pasta.
 - **Firebase** como backend (Authentication, Firestore e Storage) — ou **modo demonstração**, que funciona sem nada configurado.
-- Fonte **Poppins**, cores pastel, tema **claro e escuro**, ícones por aba, layout responsivo (computador, tablet e celular).
+- Fonte **Poppins**, visual sóbrio em vermelho e branco, tema **claro e escuro**, ícones por aba, layout compacto e responsivo (computador, tablet e celular).
 
 ## Perfis
 
@@ -31,7 +31,7 @@ Com `js/firebase-config.js` em `null` o site usa dados fictícios salvos só no 
 node tools/serve.mjs        # abre em http://localhost:5173
 ```
 
-Na tela de entrada há botões para entrar como cada perfil (senha `demo123`). O caso do exemplo é o da prova de papel que originou o projeto: *TV monomórfica com pulso*. Para voltar aos dados originais: **Conta → Restaurar dados de demonstração**. Para forçar a demonstração mesmo com Firebase configurado, acrescente `?demo` ao endereço.
+Na tela de entrada há botões para entrar como cada perfil (senha `demo123`). O caso do exemplo é o da prova de papel que originou o projeto: *TV monomórfica com pulso*. Para voltar aos dados originais: **Conta → Restaurar dados de demonstração**; para apagar tudo e começar vazio (só a conta de coordenação): **Conta → Começar do zero**. Para forçar a demonstração mesmo com Firebase configurado, acrescente `?demo` ao endereço.
 
 ## Colocar no ar com Firebase
 

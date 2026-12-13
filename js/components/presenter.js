@@ -136,8 +136,8 @@ export function LabReport({ lab }) {
   const p = lab.patient || {};
   return html`<article class="lab-paper" aria-label=${lab.title || 'Exame laboratorial'}>
     <div class="lab-top">
-      <div><div class="lab-brand"><${Icon} name="flask-conical" size=${22} />Laboratório de Análises Clínicas</div><div style=${{ fontSize: '.78rem', color: '#8886a0', marginTop: '2px' }}>Laudo simulado — uso educacional</div></div>
-      <div style=${{ textAlign: 'right' }}><h1>${lab.title || 'Exame'}</h1>${lab.material && html`<div style=${{ fontSize: '.84rem', color: '#6c6a82' }}>Material: ${lab.material}</div>`}</div>
+      <div><div class="lab-brand"><${Icon} name="flask-conical" size=${22} />Laboratório de Análises Clínicas</div><div style=${{ fontSize: '.78rem', color: '#6b6365', marginTop: '2px' }}>Laudo simulado — uso educacional</div></div>
+      <div style=${{ textAlign: 'right' }}><h1>${lab.title || 'Exame'}</h1>${lab.material && html`<div style=${{ fontSize: '.84rem', color: '#564f51' }}>Material: ${lab.material}</div>`}</div>
     </div>
     <div class="lab-pt">
       ${p.name && html`<div>Paciente: <b>${p.name}</b></div>`}
@@ -179,7 +179,7 @@ export function VitalsMonitor({ v }) {
   const path = wavePath(v.fc, wide);
   return html`<div class="monitor" role="group" aria-label="Monitor multiparamétrico">
     ${v.wave !== false && html`<div class="monitor-wave" aria-hidden="true"><svg viewBox="0 0 1200 110" preserveAspectRatio="none">
-      <g fill="none" stroke="#4dff91" stroke-width="2.4" stroke-linejoin="round"><path d=${path} /><path d=${path} transform="translate(600 0)" /></g></svg></div>`}
+      <g fill="none" stroke="#ff6573" stroke-width="2.4" stroke-linejoin="round"><path d=${path} /><path d=${path} transform="translate(600 0)" /></g></svg></div>`}
     <div class="monitor-grid">
       <div class="vital v-hr"><small>FC</small><b>${v.fc || '—'}</b><span>bpm</span></div>
       <div class="vital v-bp"><small>PA</small><b>${v.pas && v.pad ? `${v.pas}/${v.pad}` : '—'}</b><span>mmHg</span></div>

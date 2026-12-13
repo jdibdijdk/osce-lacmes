@@ -25,17 +25,22 @@ export function Account({ profile }) {
     try { await db.auth.sendReset(profile.email); toast(db.mode === 'demo' ? 'No modo demonstração nenhum e-mail é enviado.' : `Enviamos um link para ${profile.email}.`, { tone: 'info' }); }
     catch (ex) { toast(await errMsg(ex), { tone: 'bad' }); }
   }
+  async function clearDemo() {
+    const ok = await confirmDialog({ title: 'Começar do zero?', icon: 'trash-2', tone: 'danger', confirmLabel: 'Apagar tudo',
+      message: 'Provas, cabines, pessoas e avaliações deste navegador serão apagadas. Só a conta de coordenador de demonstração é mantida.' });
+    if (ok) { db.clearDemo(); await signOut(); }
+  }
   async function resetDemo() {
     const ok = await confirmDialog({ title: 'Restaurar os dados de demonstração?', icon: 'refresh-cw', tone: 'danger', confirmLabel: 'Restaurar dados',
-      message: 'Tudo o que você criou ou alterou neste navegador será apagado e os exemplos voltam ao estado original.' });
+      message: 'O que você criou ou alterou neste navegador será apagado e os dados de demonstração voltam ao estado original.' });
     if (ok) { db.resetDemo(); await signOut(); }
   }
 
   return html`<div style=${{ maxWidth: '720px' }}>
-    <${PageHeader} title="Minha conta" icon="user" />
+    <${PageHeader} title="Minha conta" />
     <div class="card stack" style=${{ marginBottom: '20px' }}>
-      <div class="row"><${Avatar} name=${profile.name} role=${profile.role} size=${56} /><div><strong style=${{ fontSize: '1.1rem' }}>${profile.name}</strong><div class="muted">${profile.email}</div></div>
-        <${Badge} tone=${role.tone} icon=${role.icon} class="grow-badge">${role.label}<//></div>
+      <div class="row"><${Avatar} name=${profile.name} role=${profile.role} size=${44} /><div><strong>${profile.name}</strong><div class="muted">${profile.email}</div></div>
+        <${Badge} tone=${role.tone} class="grow-badge">${role.label}<//></div>
       <form class="form-grid" onSubmit=${save}>
         <${Field} label="Nome completo"><${Input} value=${name} onInput=${(e) => setName(e.target.value)} autocomplete="name" /><//>
         ${profile.role === 'discente' && html`<${Field} label="Matrícula"><${Input} value=${matricula} onInput=${(e) => setMatricula(e.target.value)} /><//>`}
@@ -43,18 +48,18 @@ export function Account({ profile }) {
       </form>
     </div>
     <div class="card stack" style=${{ marginBottom: '20px' }}>
-      <h2 style=${{ fontSize: '1rem' }}>Aparência</h2>
+      <h2>Aparência</h2>
       <${Segmented} label="Tema" value=${theme} onChange=${setTheme} options=${[{ value: 'light', label: 'Claro', icon: 'sun' }, { value: 'dark', label: 'Escuro', icon: 'moon' }, { value: 'auto', label: 'Automático', icon: 'monitor' }]} />
     </div>
-    ${db.mode === 'demo' && html`<div class="card stack"><h2 style=${{ fontSize: '1rem' }}>Modo demonstração</h2><p class="muted" style=${{ margin: 0 }}>Os dados deste modo ficam apenas neste navegador.</p>
-      <div><${Button} variant="danger" icon="refresh-cw" onClick=${resetDemo}>Restaurar dados de exemplo<//></div></div>`}
+    ${db.mode === 'demo' && html`<div class="card stack"><h2>Modo demonstração</h2><p class="muted" style=${{ margin: 0 }}>Os dados ficam apenas neste navegador.</p>
+      <div class="row"><${Button} variant="soft" icon="refresh-cw" onClick=${resetDemo}>Restaurar dados de demonstração<//><${Button} variant="danger" icon="trash-2" onClick=${clearDemo}>Começar do zero<//></div></div>`}
   </div>`;
 }
 
 const HELP = {
   coordenador: [
     { icon: 'clipboard-list', title: 'Como montar uma prova', steps: ['Em Provas, toque em “Nova prova” e informe título, tema, data, horário e espaço físico.', 'Dentro da prova, abra Cabines → “Nova cabine” e escreva o caso clínico e as instruções ao candidato.', 'Na cabine, monte o checklist (ações esperadas, itens, níveis e pontos), anexe os documentos e escreva o roteiro do modelo.', 'Designe avaliador(es) e modelo na aba “Caso e equipe”.', 'Em Participantes, adicione os discentes. Quando tudo estiver verde no Resumo, mude o status para “Agendada”.'] },
-    { icon: 'list-checks', title: 'Como funciona o checklist', steps: ['Cada item tem 3 níveis: Adequado, Parcialmente e Inadequado, com descrição e pontos próprios.', 'Itens podem ter microtarefas (ex.: “pergunta 3 de 4 itens”). Ao marcar, o nível é sugerido automaticamente.', '“Gatilhos” (ex.: SE SOLICITAR O ECG ⇒ ENTREGAR O ANEXO 01) mostram botões de abertura rápida do documento.', 'A nota da cabine é pontos obtidos ÷ pontos possíveis × 10.'] },
+    { icon: 'list-checks', title: 'Como funciona o checklist', steps: ['Cada item tem 3 níveis: Adequado, Parcialmente e Inadequado, com descrição e pontos próprios.', 'Itens podem ter microtarefas (por exemplo, “pergunta 3 de 4 itens”). Ao marcar, o nível é sugerido automaticamente.', 'Os gatilhos (“se solicitar o ECG, entregar o anexo 01”) mostram botões de abertura rápida do documento.', 'A nota da cabine é pontos obtidos ÷ pontos possíveis × 10.'] },
     { icon: 'monitor', title: 'Documentos, exames e áudios', steps: ['Envie imagens, GIFs, áudios, vídeos e PDFs — ou crie um exame laboratorial simulado sem fazer PDF.', 'Defina como o avaliador vê o documento: com o nome do documento ou só com o nome do exame.', 'Em áudios e vídeos você pode delimitar o trecho (início e fim) e repetir em loop.', 'Ao clicar, só aquele documento abre em tela cheia — nenhum outro nome aparece.'] },
     { icon: 'trophy', title: 'Publicar resultados', steps: ['Em Provas → Resultados confira a tabela de notas e corrija marcações se necessário.', 'Anexe a resolução (texto e vídeo) em cada cabine, na aba “Resolução”.', 'Toque em “Publicar resultados”. Cada discente passa a ver nota, estatísticas e checklist completo.', 'Para corrigir algo depois, ajuste e publique de novo, ou retire a publicação.'] },
   ],
@@ -73,9 +78,9 @@ const HELP = {
 export function Help({ profile }) {
   const items = HELP[profile.role] || [];
   return html`<div style=${{ maxWidth: '860px' }}>
-    <${PageHeader} title="Ajuda" icon="circle-help" subtitle="Passo a passo das tarefas principais do seu perfil" />
+    <${PageHeader} title="Ajuda" />
     <div class="stack">${items.map((it) => html`<details key=${it.title} class="card" open>
-      <summary style=${{ cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '10px', listStyle: 'none' }}><${Icon} name=${it.icon} size=${20} />${it.title}</summary>
+      <summary style=${{ cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '10px', listStyle: 'none' }}><${Icon} name=${it.icon} size=${18} />${it.title}</summary>
       <ol style=${{ margin: '12px 0 0', paddingLeft: '1.3em' }}>${it.steps.map((s) => html`<li style=${{ marginBottom: '6px' }}>${s}</li>`)}</ol></details>`)}</div>
   </div>`;
 }

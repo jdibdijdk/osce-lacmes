@@ -1,7 +1,7 @@
 // Resultados de uma prova (coordenador): tabela de notas, estatísticas por cabine, publicação e exportação.
 import { html, useState, useMemo } from '../lib/preact.js';
 import { db, errMsg } from '../data/index.js';
-import { Icon, Button, Badge, Select, Switch, Empty, Stat, Loading, ErrorState, useAsync, toast, confirmDialog } from '../lib/ui.js';
+import { Icon, Button, Badge, Select, Switch, Empty, Facts, Loading, ErrorState, useAsync, toast, confirmDialog } from '../lib/ui.js';
 import { EvaluationReview } from '../components/review.js';
 import { Histogram } from '../components/charts.js';
 import { analyzeExam } from '../lib/results.js';
@@ -9,7 +9,7 @@ import { layout } from '../lib/scoring.js';
 import { publishResults, unpublishResults } from '../lib/exams.js';
 import { fmtScore, fmtDateTime, plural, sortBy, download, csvRow, norm } from '../lib/util.js';
 
-const tone = (s) => (s == null ? 'neutral' : s >= 7 ? 'mint' : s >= 5 ? 'butter' : 'rose');
+const tone = (s) => (s == null ? 'neutral' : s >= 7 ? 'neutral' : s >= 5 ? 'butter' : 'rose');
 
 export function ExamResults({ exam, stations, evals, roster }) {
   const [review, setReview] = useState(null);
@@ -27,7 +27,7 @@ export function ExamResults({ exam, stations, evals, roster }) {
   if (cls.error) return html`<${ErrorState} error=${cls.error} />`;
   if (cls.loading || !analysis) return html`<${Loading} />`;
   if (!stations.length || !roster.length) {
-    return html`<div class="card"><${Empty} icon="chart-column" title="Ainda não há o que mostrar" text="Os resultados aparecem quando a prova tem cabines, participantes e avaliações enviadas." /></div>`;
+    return html`<div class="card"><${Empty} icon="chart-column" title="Sem resultados" text="Adicione cabines e participantes para acompanhar as notas." /></div>`;
   }
 
   const submitted = evals.filter((e) => e.status === 'submitted').length;
@@ -40,7 +40,7 @@ export function ExamResults({ exam, stations, evals, roster }) {
   async function publish() {
     const missing = expected - submitted;
     const ok = await confirmDialog({
-      title: exam.published ? 'Atualizar os resultados publicados?' : 'Publicar os resultados?', icon: 'trophy', confirmLabel: exam.published ? 'Atualizar publicação' : 'Publicar resultados',
+      title: exam.published ? 'Atualizar os resultados publicados?' : 'Publicar os resultados?', icon: 'send', confirmLabel: exam.published ? 'Atualizar publicação' : 'Publicar resultados',
       message: `${plural(students.length, 'discente passa', 'discentes passam')} a ver nota, estatísticas da turma, checklist completo e a resolução dos casos.${missing ? ` Atenção: faltam ${plural(missing, 'avaliação', 'avaliações')} — cabines sem avaliação ficam de fora da nota final.` : ''}${drafts ? ` Há ${plural(drafts, 'avaliação em andamento', 'avaliações em andamento')} que não serão contadas.` : ''}`,
     });
     if (!ok) return;
@@ -72,23 +72,25 @@ export function ExamResults({ exam, stations, evals, roster }) {
   const items = layout(cl).filter((r) => r.type === 'item');
 
   return html`<div class="stack">
-    <div class="grid grid-stats">
-      <${Stat} icon="circle-check" tone="mint" label="Avaliações enviadas" value=${`${submitted}/${expected}`} sub=${drafts ? `${drafts} em andamento` : undefined} />
-      <${Stat} icon="chart-column" tone="lav" label="Média geral" value=${fmtScore(ov.mean)} sub=${`mediana ${fmtScore(ov.median)}`} />
-      <${Stat} icon="trending-up" tone="sky" label="Maior · menor nota" value=${`${fmtScore(ov.max)} · ${fmtScore(ov.min)}`} />
-      <${Stat} icon="trophy" tone=${exam.published ? 'peach' : 'neutral'} label="Publicação" value=${exam.published ? 'Publicada' : 'Não publicada'} sub=${exam.published ? fmtDateTime(exam.publishedAt) : 'discentes ainda não veem'} />
-    </div>
+    <${Facts} items=${[
+      { label: 'Avaliações enviadas', value: `${submitted} de ${expected}${drafts ? `, ${drafts} em andamento` : ''}` },
+      { label: 'Média', value: fmtScore(ov.mean) },
+      { label: 'Mediana', value: fmtScore(ov.median) },
+      { label: 'Maior nota', value: fmtScore(ov.max) },
+      { label: 'Menor nota', value: fmtScore(ov.min) },
+      { label: 'Publicação', value: exam.published ? `publicada em ${fmtDateTime(exam.publishedAt)}` : 'não publicada' },
+    ]} />
 
     <div class="card row-between">
       <div class="stack-sm" style=${{ maxWidth: '60ch' }}>
         <strong>${exam.published ? 'Resultados publicados' : 'Publicar para os discentes'}</strong>
-        <span class="muted small">Cada discente vê a própria nota por cabine, as estatísticas da turma, o checklist completo e a resolução do caso (texto e vídeos).</span>
-        <${Switch} checked=${exam.showRank !== false} onChange=${toggleRank} label="Mostrar posição na turma" hint="Desligue para mostrar só a nota e a média da turma. Vale na próxima publicação." />
+        <span class="muted small">Cada discente vê a própria nota, as estatísticas da turma, o checklist completo e a resolução.</span>
+        <${Switch} checked=${exam.showRank !== false} onChange=${toggleRank} label="Mostrar posição na turma" hint="Vale a partir da próxima publicação." />
       </div>
       <div class="row">
         <${Button} variant="ghost" icon="download" onClick=${exportCsv}>Exportar CSV<//>
         ${exam.published && html`<${Button} variant="ghost" icon="eye-off" loading=${busy} onClick=${unpublish}>Retirar publicação<//>`}
-        <${Button} icon="trophy" loading=${busy} onClick=${publish}>${exam.published ? 'Atualizar publicação' : 'Publicar resultados'}<//>
+        <${Button} icon="send" loading=${busy} onClick=${publish}>${exam.published ? 'Atualizar publicação' : 'Publicar resultados'}<//>
       </div>
     </div>
 
@@ -106,15 +108,15 @@ export function ExamResults({ exam, stations, evals, roster }) {
         <td class="num-cell">${rankOf(s) ?? '—'}</td></tr>`; })}</tbody></table></div>
 
     <div class="card stack">
-      <div class="row-between"><h2 style=${{ fontSize: '1rem' }}>Estatísticas por cabine</h2>
+      <div class="row-between"><h2>Estatísticas por cabine</h2>
         <${Select} class="input-sm" style=${{ width: 'auto', maxWidth: '320px' }} aria-label="Escolher cabine" value=${st.id} onChange=${(e) => setSel(e.target.value)}
           options=${stations.map((s, i) => ({ value: s.id, label: `${i + 1}. ${s.title}` }))} /></div>
       ${sa.n === 0 ? html`<${Empty} compact icon="chart-column" title="Sem avaliações enviadas nesta cabine" />` : html`
       <div class="grid grid-2" style=${{ alignItems: 'start' }}>
         <div><div class="row" style=${{ marginBottom: '10px' }}>
-            <${Badge} tone="lav">Média ${fmtScore(sa.stats.mean)}<//><${Badge}>Mediana ${fmtScore(sa.stats.median)}<//><${Badge}>Desvio ${fmtScore(sa.stats.sd)}<//><${Badge} tone="mint">Maior ${fmtScore(sa.stats.max)}<//><${Badge} tone="rose">Menor ${fmtScore(sa.stats.min)}<//></div>
+            <${Badge}>Média ${fmtScore(sa.stats.mean)}<//><${Badge}>Mediana ${fmtScore(sa.stats.median)}<//><${Badge}>Desvio ${fmtScore(sa.stats.sd)}<//><${Badge}>Maior ${fmtScore(sa.stats.max)}<//><${Badge}>Menor ${fmtScore(sa.stats.min)}<//></div>
           <${Histogram} hist=${sa.hist} /></div>
-        <div><span class="mini-label">Desempenho por item (adequado · parcial · inadequado)</span>
+        <div><span class="mini-label">Desempenho por item</span>
           ${items.map((r) => { const x = sa.itemStats[r.entry.id]; const n = x.n || 1; return html`<div key=${r.entry.id} class="bar-row" style=${{ gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1.4fr) auto' }}>
             <span class="truncate" title=${r.entry.text}>${r.number}. ${r.entry.text}</span>
             <div class="stackbar"><span class="a" style=${{ width: `${(x.a / n) * 100}%` }}></span><span class="p" style=${{ width: `${(x.p / n) * 100}%` }}></span><span class="i" style=${{ width: `${(x.i / n) * 100}%` }}></span></div>

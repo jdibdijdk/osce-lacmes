@@ -31,7 +31,7 @@ function ScriptForm({ path, initial }) {
 
     <div class="card stack-sm"><h3>Personagem</h3>
       <div class="form-grid">
-        <${Field} label="Nome"><${Input} value=${s.persona.name} onInput=${(e) => edit((n) => { n.persona.name = e.target.value; })} placeholder="Ex.: Júlia" /><//>
+        <${Field} label="Nome"><${Input} value=${s.persona.name} onInput=${(e) => edit((n) => { n.persona.name = e.target.value; })} /><//>
         <div class="form-grid"><${Field} label="Idade"><${Input} value=${s.persona.age} onInput=${(e) => edit((n) => { n.persona.age = e.target.value; })} placeholder="16 anos" /><//>
           <${Field} label="Papel no caso"><${Input} value=${s.persona.role} onInput=${(e) => edit((n) => { n.persona.role = e.target.value; })} placeholder="Neta do paciente" /><//></div>
         <${Field} class="span-2" label="Resumo do personagem"><${Textarea} rows=${2} value=${s.persona.summary} onInput=${(e) => edit((n) => { n.persona.summary = e.target.value; })} placeholder="Estado emocional, postura, aparência…" /><//>
@@ -47,7 +47,7 @@ function ScriptForm({ path, initial }) {
         <${IconButton} icon="trash-2" label="Excluir assunto" variant="danger" onClick=${() => edit((n) => { n.categories.splice(ci, 1); })} />
       </div>
       ${c.qa.map((x, qi) => html`<div key=${x.id} class="qa-row">
-        <${Field} label=${qi === 0 ? 'Pergunta possível' : undefined}><${Textarea} rows=${2} aria-label="Pergunta possível" value=${x.q} onInput=${(e) => edit((n) => { n.categories[ci].qa[qi].q = e.target.value; })} placeholder="Ex.: O que aconteceu?" /><//>
+        <${Field} label=${qi === 0 ? 'Pergunta possível' : undefined}><${Textarea} rows=${2} aria-label="Pergunta possível" value=${x.q} onInput=${(e) => edit((n) => { n.categories[ci].qa[qi].q = e.target.value; })} /><//>
         <${Field} label=${qi === 0 ? 'Resposta do modelo' : undefined}><${Textarea} rows=${2} aria-label="Resposta do modelo" value=${x.a} onInput=${(e) => edit((n) => { n.categories[ci].qa[qi].a = e.target.value; })} placeholder="O que o modelo responde" /><//>
         <div class="row" style=${{ gap: 0, marginTop: qi === 0 ? '26px' : 0 }}>
           <${IconButton} icon="arrow-up" label="Mover pergunta para cima" size=${17} disabled=${qi === 0} onClick=${() => edit((n) => move(n.categories[ci].qa, qi, -1))} />
@@ -78,7 +78,7 @@ function FeedbackForm({ station, path, initial }) {
     <div class="row-between"><span class="muted" style=${{ maxWidth: '62ch' }}>Conteúdo que o discente vê junto com a nota, depois que você publicar os resultados da prova.</span><${SaveStatus} status=${auto.status} /></div>
     <div class="grid grid-2" style=${{ alignItems: 'start' }}>
       <div class="card stack-sm"><h3>Resolução comentada</h3>
-        <${Field} label="Professor(a) responsável"><${Input} value=${s.professor} onInput=${(e) => edit({ professor: e.target.value })} placeholder="Ex.: Prof. Dr. Henrique Salles" /><//>
+        <${Field} label="Professor(a) responsável"><${Input} value=${s.professor} onInput=${(e) => edit({ professor: e.target.value })} /><//>
         <${Field} label="Texto da resolução" hint="Use uma linha em branco para separar parágrafos, “- ” para listas e **negrito** para destacar."><${Textarea} rows=${14} value=${s.solutionText} onInput=${(e) => edit({ solutionText: e.target.value })} /><//>
       </div>
       <div class="stack">

@@ -5,26 +5,26 @@ import { useTheme, signOut } from '../lib/session.js';
 import { ROLES, clsx } from '../lib/util.js';
 import { db } from '../data/index.js';
 
-// Cada aba tem seu próprio ícone e cor de destaque.
+// Cada aba tem seu próprio ícone.
 export const NAV = {
   coordenador: [
-    { to: '/', icon: 'layout-dashboard', label: 'Painel', accent: 'lav' },
-    { to: '/provas', icon: 'clipboard-list', label: 'Provas', accent: 'mint' },
-    { to: '/pessoas', icon: 'users', label: 'Pessoas', accent: 'peach' },
-    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda', accent: 'sky' },
+    { to: '/', icon: 'layout-dashboard', label: 'Painel' },
+    { to: '/provas', icon: 'clipboard-list', label: 'Provas' },
+    { to: '/pessoas', icon: 'users', label: 'Pessoas' },
+    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda' },
   ],
   avaliador: [
-    { to: '/', icon: 'clipboard-check', label: 'Minhas cabines', accent: 'mint', also: ['/avaliar'] },
-    { to: '/historico', icon: 'history', label: 'Histórico', accent: 'lav' },
-    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda', accent: 'sky' },
+    { to: '/', icon: 'clipboard-check', label: 'Minhas cabines', also: ['/avaliar'] },
+    { to: '/historico', icon: 'history', label: 'Histórico' },
+    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda' },
   ],
   modelo: [
-    { to: '/', icon: 'drama', label: 'Minhas cabines', accent: 'peach', also: ['/roteiro'] },
-    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda', accent: 'sky' },
+    { to: '/', icon: 'drama', label: 'Minhas cabines', also: ['/roteiro'] },
+    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda' },
   ],
   discente: [
-    { to: '/', icon: 'trophy', label: 'Minhas provas', accent: 'lav', also: ['/resultado'] },
-    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda', accent: 'sky' },
+    { to: '/', icon: 'trophy', label: 'Minhas provas', also: ['/resultado'] },
+    { to: '/ajuda', icon: 'circle-help', label: 'Ajuda' },
   ],
 };
 
@@ -36,7 +36,7 @@ const isActive = (item, path) => {
 
 function Brand({ small }) {
   return html`<a class="brand" href="#/" title="Início">
-    <span class="brand-mark"><${Icon} name="stethoscope" size=${small ? 20 : 24} /></span>
+    <span class="brand-mark"><${Icon} name="stethoscope" size=${small ? 17 : 18} /></span>
     <span class="brand-name">OSCE<small>LACMES</small></span></a>`;
 }
 
@@ -54,13 +54,13 @@ export function Shell({ profile, path, immersive, children }) {
     <aside class="sidebar" aria-label="Menu principal">
       <${Brand} />
       <nav class="nav" aria-label="Seções">
-        ${nav.map((n) => html`<a key=${n.to} class=${clsx('nav-link', isActive(n, path) && 'is-active')} href=${`#${n.to}`} style=${{ '--nav-accent': `var(--${n.accent}-accent)` }}
-          aria-current=${isActive(n, path) ? 'page' : undefined} title=${n.label}><${Icon} name=${n.icon} size=${20} /><span>${n.label}</span></a>`)}
+        ${nav.map((n) => html`<a key=${n.to} class=${clsx('nav-link', isActive(n, path) && 'is-active')} href=${`#${n.to}`}
+          aria-current=${isActive(n, path) ? 'page' : undefined} title=${n.label}><${Icon} name=${n.icon} size=${18} /><span>${n.label}</span></a>`)}
       </nav>
       <div class="sidebar-foot">
-        ${db.mode === 'demo' && html`<div class="demo-pill"><${Icon} name="flask-conical" size=${16} /><div><strong>Modo demonstração.</strong> Dados fictícios, salvos só neste navegador. <button onClick=${logout}>Trocar perfil</button></div></div>`}
+        ${db.mode === 'demo' && html`<div class="demo-pill"><span>Demonstração</span><button onClick=${logout}>Trocar perfil</button></div>`}
         <a class="user-chip" href="#/conta" style=${{ textDecoration: 'none', color: 'inherit' }} title="Minha conta">
-          <${Avatar} name=${profile.name} role=${profile.role} size=${38} />
+          <${Avatar} name=${profile.name} role=${profile.role} size=${30} />
           <span class="user-chip-text"><span class="user-chip-name truncate" style=${{ display: 'block' }}>${profile.name}</span><span class="user-chip-role">${role.label}</span></span>
         </a>
         <div class="row" style=${{ justifyContent: immersive ? 'center' : 'space-between', flexWrap: 'nowrap' }}>
@@ -72,10 +72,10 @@ export function Shell({ profile, path, immersive, children }) {
 
     <div class="main">
       <header class="topbar"><${Brand} small /><div class="row" style=${{ gap: '4px', flexWrap: 'nowrap' }}>${themeBtn}
-        <a href="#/conta" aria-label="Minha conta"><${Avatar} name=${profile.name} role=${profile.role} size=${34} /></a></div></header>
+        <a href="#/conta" aria-label="Minha conta"><${Avatar} name=${profile.name} role=${profile.role} size=${30} /></a></div></header>
       <main class="content" id="conteudo">${children}</main>
       <nav class="bottom-nav" aria-label="Seções">
-        ${nav.map((n) => html`<a key=${n.to} class=${clsx(isActive(n, path) && 'is-active')} href=${`#${n.to}`} aria-current=${isActive(n, path) ? 'page' : undefined}><${Icon} name=${n.icon} size=${22} /><span>${n.label}</span></a>`)}
+        ${nav.map((n) => html`<a key=${n.to} class=${clsx(isActive(n, path) && 'is-active')} href=${`#${n.to}`} aria-current=${isActive(n, path) ? 'page' : undefined}><${Icon} name=${n.icon} size=${20} /><span>${n.label}</span></a>`)}
       </nav>
     </div>
   </div>`;

@@ -18,9 +18,9 @@
 
 export const LEVELS = ['a', 'p', 'i'];
 export const LEVEL_META = {
-  a: { key: 'a', label: 'Adequado', short: 'Adequado', icon: 'circle-check', tone: 'ok' },
-  p: { key: 'p', label: 'Parcialmente', short: 'Parcial', icon: 'circle-dot', tone: 'warn' },
-  i: { key: 'i', label: 'Inadequado', short: 'Inadequado', icon: 'circle-x', tone: 'bad' },
+  a: { key: 'a', label: 'Adequado', short: 'Adequado', icon: 'circle-check', tone: 'lv-a' },
+  p: { key: 'p', label: 'Parcialmente', short: 'Parcial', icon: 'circle-dot', tone: 'lv-p' },
+  i: { key: 'i', label: 'Inadequado', short: 'Inadequado', icon: 'circle-x', tone: 'lv-i' },
 };
 
 export const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;

@@ -123,14 +123,14 @@ function ItemCard({ e, number, onChange, tools }) {
       ${tools}
     </div>
     <div class="stack-sm">
-      <${Field} label="Item de desempenho"><${Input} value=${e.text} onInput=${(ev) => onChange({ text: ev.target.value })} placeholder="Ex.: Avalia o nível de consciência" /><//>
-      <${Field} label="Detalhes para o avaliador (opcional)"><${Input} value=${e.detail || ''} onInput=${(ev) => onChange({ detail: ev.target.value })} placeholder="Ex.: critérios, valores esperados…" /><//>
+      <${Field} label="Item de desempenho"><${Input} value=${e.text} onInput=${(ev) => onChange({ text: ev.target.value })} /><//>
+      <${Field} label="Detalhes para o avaliador (opcional)"><${Input} value=${e.detail || ''} onInput=${(ev) => onChange({ detail: ev.target.value })} /><//>
     </div>
 
     <div style=${{ marginTop: '12px' }}>
       <span class="mini-label">Itens a verificar (microtarefas clicáveis — opcional)</span>
       ${subs.map((s, i) => html`<div key=${s.id} class="ed-sub-row"><span class="muted small" style=${{ width: '24px' }}>(${i + 1})</span>
-        <${Input} class="input-sm grow" value=${s.text} aria-label=${`Microtarefa ${i + 1}`} onInput=${(ev) => setSub(i, ev.target.value)} placeholder="Ex.: Pergunta o nome do paciente" />
+        <${Input} class="input-sm grow" value=${s.text} aria-label=${`Microtarefa ${i + 1}`} onInput=${(ev) => setSub(i, ev.target.value)} />
         <${IconButton} icon="x" label="Remover microtarefa" size=${16} onClick=${() => delSub(i)} /></div>`)}
       <div class="row">
         <${Button} variant="ghost" size="sm" icon="plus" onClick=${addSub}>Adicionar item a verificar<//>
@@ -149,7 +149,7 @@ function ItemCard({ e, number, onChange, tools }) {
           <div class="row-between"><strong class="row" style=${{ gap: '6px' }}><${Icon} name=${m.icon} size=${16} />${m.label}</strong>
             ${lv === 'p' && html`<label class="check small"><input type="checkbox" checked=${e.partial !== false} onChange=${(ev) => onChange({ partial: ev.target.checked })} aria-label="Usar o nível parcial" /><span class="check-box"><${Icon} name="check" size=${14} stroke=${3.2} /></span><span class="check-text">usar</span></label>`}</div>
           <${Field} label="Pontos"><input class="input input-sm" type="number" min="0" step="0.05" disabled=${off} value=${e.pts?.[lv] ?? 0} onInput=${(ev) => setPts(lv, ev.target.value)} /><//>
-          <${Field} label="Descrição do nível"><textarea class="input input-sm textarea" rows="3" disabled=${off} value=${e.desc?.[lv] || ''} onInput=${(ev) => setDesc(lv, ev.target.value)} placeholder=${{ a: 'Ex.: Pergunta 3 ou 4 itens.', p: 'Ex.: Pergunta 1 ou 2 itens.', i: 'Ex.: Não realiza.' }[lv]}></textarea><//>
+          <${Field} label="Descrição do nível"><textarea class="input input-sm textarea" rows="3" disabled=${off} value=${e.desc?.[lv] || ''} onInput=${(ev) => setDesc(lv, ev.target.value)}></textarea><//>
         </div>`;
   })}
     </div>

@@ -35,8 +35,8 @@ export function StationEditor({ params, query }) {
   const tabs = TABS.map((t) => (t.id === 'docs' ? { ...t, badge: mediaList.length } : t.id === 'checklist' ? { ...t, badge: s.itemsCount || 0 } : t));
 
   return html`<div>
-    <${PageHeader} title=${s.title || 'Cabine sem título'} icon="door-open" back=${`/provas/${examId}?aba=cabines`} backLabel=${exam.data?.title || 'Prova'}
-      subtitle=${`${s.room || 'Cabine'} · ${s.theme || 'sem tema definido'}`}
+    <${PageHeader} title=${s.title || 'Cabine sem título'} back=${`/provas/${examId}?aba=cabines`} backLabel=${exam.data?.title || 'Prova'}
+      subtitle=${[s.room || 'Cabine', s.theme].filter(Boolean).join(', ')}
       actions=${html`<${Button} variant="soft" icon="clipboard-check" onClick=${() => navigate(`/avaliar/${sid}`)}>Testar como avaliador<//>
         <${Button} variant="soft" icon="drama" onClick=${() => navigate(`/roteiro/${sid}`)}>Ver como modelo<//>`} />
     <${Tabs} tabs=${tabs} value=${tab} onChange=${setTab} label="Seções da cabine" />
@@ -90,11 +90,11 @@ function CaseTab({ station }) {
     <div class="stack">
       <div class="card stack-sm">
         <div class="row-between"><h3>Identificação</h3><${SaveStatus} status=${auto.status} /></div>
-        <${Field} label="Título da cabine" required error=${titleErr}><${Input} value=${s.title} onInput=${(e) => edit({ title: e.target.value })} placeholder="Ex.: Taquicardia ventricular com pulso" /><//>
+        <${Field} label="Título da cabine" required error=${titleErr}><${Input} value=${s.title} onInput=${(e) => edit({ title: e.target.value })} /><//>
         <div class="form-grid">
-          <${Field} label="Foco / tema" hint="Aparece nos cartões e no resultado do discente."><${Input} value=${s.theme} onInput=${(e) => edit({ theme: e.target.value })} placeholder="Ex.: Emergência • Arritmias" /><//>
-          <${Field} label="Especialidade"><${Input} value=${s.specialty} onInput=${(e) => edit({ specialty: e.target.value })} placeholder="Ex.: Cardiologia" /><//>
-          <${Field} label="Cabine / sala"><${Input} value=${s.room} onInput=${(e) => edit({ room: e.target.value })} placeholder="Ex.: Cabine 3" /><//>
+          <${Field} label="Foco / tema" hint="Aparece nos cartões e no resultado do discente."><${Input} value=${s.theme} onInput=${(e) => edit({ theme: e.target.value })} /><//>
+          <${Field} label="Especialidade"><${Input} value=${s.specialty} onInput=${(e) => edit({ specialty: e.target.value })} /><//>
+          <${Field} label="Cabine / sala"><${Input} value=${s.room} onInput=${(e) => edit({ room: e.target.value })} /><//>
           <div class="form-grid">
             <${Field} label="Tempo (min)"><${Input} type="number" min="1" max="60" value=${s.durationMin} onInput=${(e) => edit({ durationMin: e.target.value })} /><//>
             <${Field} label="Peso na nota"><${Input} type="number" min="0.5" step="0.5" value=${s.weight} onInput=${(e) => edit({ weight: e.target.value })} /><//></div>

@@ -71,16 +71,16 @@ export const csvRow = (cells) => cells.map((c) => `"${String(c ?? '').replace(/"
 // ── papéis ───────────────────────────────────────────────────────────────────
 export const ROLES = {
   coordenador: { label: 'Coordenador', icon: 'shield-check', tone: 'lav' },
-  avaliador: { label: 'Avaliador', icon: 'clipboard-check', tone: 'mint' },
-  modelo: { label: 'Modelo', icon: 'drama', tone: 'peach' },
-  discente: { label: 'Discente', icon: 'graduation-cap', tone: 'sky' },
+  avaliador: { label: 'Avaliador', icon: 'clipboard-check', tone: 'neutral' },
+  modelo: { label: 'Modelo', icon: 'drama', tone: 'neutral' },
+  discente: { label: 'Discente', icon: 'graduation-cap', tone: 'neutral' },
 };
 
 export const EXAM_STATUS = {
   rascunho: { label: 'Rascunho', tone: 'neutral', icon: 'pencil' },
-  agendada: { label: 'Agendada', tone: 'sky', icon: 'calendar-days' },
-  em_andamento: { label: 'Em andamento', tone: 'mint', icon: 'play' },
-  encerrada: { label: 'Encerrada', tone: 'lav', icon: 'check' },
+  agendada: { label: 'Agendada', tone: 'neutral', icon: 'calendar-days' },
+  em_andamento: { label: 'Em andamento', tone: 'lav', icon: 'play' },
+  encerrada: { label: 'Encerrada', tone: 'neutral', icon: 'check' },
 };
 
 /** Texto simples → blocos (parágrafos, listas com "- ", **negrito**). Retorna array de nós descritivos. */

@@ -166,14 +166,14 @@ function MediaForm({ station, media, type: newType, count, onClose }) {
       <span class="grow"></span><${Button} variant="ghost" onClick=${cancel}>Cancelar<//><${Button} loading=${busy} icon="save" onClick=${save}>${isNew ? 'Adicionar documento' : 'Salvar alterações'}<//>`}>
     <div class="stack">
       <div class="form-grid">
-        <${Field} label="Nome do documento" error=${errors.name} hint="Ex.: Anexo 01 do caso — ECG"><${Input} value=${d.name} onInput=${(e) => set({ name: e.target.value })} /><//>
-        <${Field} label="Nome do exame" error=${errors.examName} hint="Ex.: Eletrocardiograma"><${Input} value=${d.examName} onInput=${(e) => set({ examName: e.target.value })} /><//>
+        <${Field} label="Nome do documento" error=${errors.name}><${Input} value=${d.name} onInput=${(e) => set({ name: e.target.value })} /><//>
+        <${Field} label="Nome do exame" error=${errors.examName}><${Input} value=${d.examName} onInput=${(e) => set({ examName: e.target.value })} /><//>
         <div class="span-2 stack-sm">
           <span class="field-label">O que o avaliador vê na lista de documentos</span>
           <${Segmented} label="Rótulo para o avaliador" value=${d.showAs} onChange=${(v) => set({ showAs: v })} options=${[{ value: 'exam', label: 'Apenas o nome do exame', icon: 'flask-conical' }, { value: 'name', label: 'O nome do documento', icon: 'file-text' }]} />
           <div class="eval-label"><${Icon} name="eye" size=${16} />Prévia do rótulo: <strong>${label}</strong></div>
         </div>
-        <${Field} label="Quando entregar (gatilho)" class="span-2" hint="Aparece embaixo do nome, só para o avaliador."><${Input} value=${d.trigger} onInput=${(e) => set({ trigger: e.target.value })} placeholder="Ex.: Se solicitar o eletrocardiograma" /><//>
+        <${Field} label="Quando entregar (gatilho)" class="span-2" hint="Aparece embaixo do nome, só para o avaliador."><${Input} value=${d.trigger} onInput=${(e) => set({ trigger: e.target.value })} /><//>
       </div>
 
       ${(pending || ['image', 'audio', 'video', 'pdf'].includes(d.type)) && html`<div class="stack-sm">
@@ -196,7 +196,7 @@ function MediaForm({ station, media, type: newType, count, onClose }) {
       ${d.type === 'lab' && html`<${LabEditor} lab=${d.lab} onChange=${(lab) => set({ lab })} onTitle=${(t) => !d.examName && set({ examName: t })} />`}
       ${d.type === 'vitals' && html`<${VitalsEditor} v=${d.vitals} onChange=${(vitals) => set({ vitals })} />`}
       ${d.type === 'text' && html`<div class="stack-sm">
-        <${Field} label="Título (opcional)"><${Input} value=${d.text.title} onInput=${(e) => set({ text: { ...d.text, title: e.target.value } })} placeholder="Ex.: Exame físico" /><//>
+        <${Field} label="Título (opcional)"><${Input} value=${d.text.title} onInput=${(e) => set({ text: { ...d.text, title: e.target.value } })} /><//>
         <${Field} label="Texto"><${Textarea} rows=${8} value=${d.text.body} onInput=${(e) => set({ text: { ...d.text, body: e.target.value } })} /><//></div>`}
     </div>
   <//>`;
@@ -221,8 +221,8 @@ function LabEditor({ lab, onChange, onTitle }) {
           <option value="">Carregar modelo…</option>${LAB_TEMPLATES.map((t) => html`<option key=${t.id} value=${t.id}>${t.name}</option>`)}<//></div>
       <div class="form-grid">
         <${Field} label="Título do laudo"><${Input} value=${lab.title} onInput=${(e) => set({ title: e.target.value })} /><//>
-        <${Field} label="Material"><${Input} value=${lab.material} onInput=${(e) => set({ material: e.target.value })} placeholder="Ex.: Sangue arterial" /><//>
-        <${Field} label="Paciente"><${Input} value=${p.name} onInput=${(e) => set({ patient: { ...p, name: e.target.value } })} placeholder="Ex.: João S." /><//>
+        <${Field} label="Material"><${Input} value=${lab.material} onInput=${(e) => set({ material: e.target.value })} /><//>
+        <${Field} label="Paciente"><${Input} value=${p.name} onInput=${(e) => set({ patient: { ...p, name: e.target.value } })} /><//>
         <div class="form-grid"><${Field} label="Idade"><${Input} value=${p.age} onInput=${(e) => set({ patient: { ...p, age: e.target.value } })} placeholder="72 anos" /><//>
           <${Field} label="Sexo"><${Input} value=${p.sex} onInput=${(e) => set({ patient: { ...p, sex: e.target.value } })} placeholder="M" /><//></div>
         <${Field} label="Coleta"><${Input} value=${lab.collected} onInput=${(e) => set({ collected: e.target.value })} placeholder="Hoje, 11:42" /><//>
@@ -253,7 +253,7 @@ function VitalsEditor({ v, onChange }) {
       <div class="form-grid" style=${{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
         ${f('fc', 'FC', '176', 'bpm')}${f('pas', 'PA sistólica', '88', 'mmHg')}${f('pad', 'PA diastólica', '56', 'mmHg')}
         ${f('spo2', 'SpO₂', '90', '%')}${f('fr', 'FR', '26', 'irpm')}${f('temp', 'Temperatura', '36,5', '°C')}
-        ${f('glic', 'Glicemia (opcional)', '', 'mg/dL')}<div style=${{ gridColumn: 'span 2' }}>${f('rhythm', 'Ritmo (opcional)', 'Ex.: Taquicardia regular de QRS largo')}</div>
+        ${f('glic', 'Glicemia (opcional)', '', 'mg/dL')}<div style=${{ gridColumn: 'span 2' }}>${f('rhythm', 'Ritmo (opcional)')}</div>
       </div>
       <${Switch} checked=${v.wave !== false} onChange=${(w) => onChange({ ...v, wave: w })} label="Mostrar traçado do ECG animado" />
     </div>

@@ -10,7 +10,7 @@ import { Rich } from '../components/rich.js';
 import { layout } from '../lib/scoring.js';
 import { fmtScore, fmtPts, fmtDate, fmtDateShort, fmtDateLong, EXAM_STATUS, sortBy, clsx } from '../lib/util.js';
 
-const scoreTone = (s) => (s == null ? 'neutral' : s >= 7 ? 'mint' : s >= 5 ? 'butter' : 'rose');
+const scoreTone = (s) => (s == null ? 'neutral' : s >= 7 ? 'neutral' : s >= 5 ? 'butter' : 'rose');
 
 // ── lista de provas ──────────────────────────────────────────────────────────
 export function StudentHome({ profile }) {
@@ -22,17 +22,15 @@ export function StudentHome({ profile }) {
   const byExam = Object.fromEntries(results.data.map((r) => [r.examId, r]));
   const published = sortBy(results.data, (r) => r.examDate || '').reverse();
   const pending = sortBy(exams.data.filter((e) => !byExam[e.id] && e.status !== 'rascunho'), 'date');
-  const first = profile.name.split(' ')[0];
 
   return html`<div>
-    <div class="hello"><div><h1>Olá, ${first}!</h1><p>Aqui você acompanha suas provas práticas e, depois da publicação, vê sua nota, as estatísticas da turma e a resolução de cada caso.</p></div>
-      <${Icon} name="graduation-cap" size=${56} stroke=${1.4} /></div>
+    <${PageHeader} title="Minhas provas" />
 
-    <${Section} title="Resultados disponíveis" icon="trophy">
-      ${published.length === 0 ? html`<div class="card"><${Empty} compact icon="hourglass" title="Nenhum resultado publicado ainda" text="Quando a coordenação publicar as notas de uma prova, ela aparece aqui." /></div>`
+    <${Section} title="Resultados disponíveis">
+      ${published.length === 0 ? html`<div class="card"><${Empty} compact icon="hourglass" title="Nenhum resultado publicado" /></div>`
     : html`<div class="grid grid-auto">${published.map((r) => html`<a key=${r.id} class="card card-link exam-card" href=${`#/resultado/${r.examId}`}>
         <div class="row-between" style=${{ alignItems: 'flex-start' }}>
-          <div class="date-chip tone-lav"><b>${fmtDateShort(r.examDate).split(' ')[0]}</b><span>${fmtDateShort(r.examDate).split(' ')[1] || ''}</span></div>
+          <div class="date-chip"><b>${fmtDateShort(r.examDate).split(' ')[0]}</b><span>${fmtDateShort(r.examDate).split(' ')[1] || ''}</span></div>
           <div class=${`res-score tone-${scoreTone(r.overall?.score10)}`}><b>${fmtScore(r.overall?.score10)}</b><small>nota final</small></div>
         </div>
         <div><h3>${r.examTitle}</h3><p class="muted small" style=${{ margin: '2px 0 0' }}>${r.examTheme}</p></div>
@@ -40,14 +38,14 @@ export function StudentHome({ profile }) {
           ${r.showRank !== false && r.overall?.rank && html`<span class="meta-item"><${Icon} name="award" size=${16} />${r.overall.rank}º de ${r.overall.n} participantes</span>`}
           <span class="meta-item"><${Icon} name="chart-column" size=${16} />Média da turma: ${fmtScore(r.overall?.stats?.mean)}</span>
         </div>
-        <span class="btn btn-soft btn-sm" style=${{ alignSelf: 'flex-start', marginTop: 'auto' }}>Ver detalhes <${Icon} name="arrow-right" size=${16} /></span>
+        <span class="btn btn-soft btn-sm" style=${{ alignSelf: 'flex-start', marginTop: 'auto' }}>Ver detalhes</span>
       </a>`)}</div>`}
     <//>
 
-    <${Section} title="Próximas provas" icon="calendar-days">
-      ${pending.length === 0 ? html`<div class="card"><${Empty} compact icon="calendar" title="Nenhuma prova agendada" text="Quando você for incluído em uma prova, data e local aparecem aqui." /></div>`
+    <${Section} title="Próximas provas">
+      ${pending.length === 0 ? html`<div class="card"><${Empty} compact icon="calendar" title="Nenhuma prova agendada" /></div>`
     : html`<div class="grid grid-auto">${pending.map((e) => html`<div key=${e.id} class="card upcoming">
-        <div class="date-chip tone-sky"><b>${fmtDateShort(e.date).split(' ')[0]}</b><span>${fmtDateShort(e.date).split(' ')[1] || ''}</span></div>
+        <div class="date-chip"><b>${fmtDateShort(e.date).split(' ')[0]}</b><span>${fmtDateShort(e.date).split(' ')[1] || ''}</span></div>
         <div class="grow"><h3>${e.title}</h3>
           <div class="meta-list" style=${{ marginTop: '6px' }}>
             <span class="meta-item"><${Icon} name="clock" size=${15} />${e.startTime || '—'}${e.endTime ? ` às ${e.endTime}` : ''}</span>
@@ -70,14 +68,14 @@ export function StudentResult({ params, profile }) {
   const showRank = r.showRank !== false && ov.rank;
 
   return html`<div>
-    <${PageHeader} title=${r.examTitle} subtitle=${`${fmtDateLong(r.examDate)}${r.examTheme ? ` · ${r.examTheme}` : ''}`} back="/" backLabel="Minhas provas" />
+    <${PageHeader} title=${r.examTitle} subtitle=${[fmtDateLong(r.examDate), r.examTheme].filter(Boolean).join(', ')} back="/" backLabel="Minhas provas" />
     ${ov.done < ov.total && html`<div class="form-info" style=${{ marginBottom: '18px' }}><${Icon} name="info" size=${18} /><span>Sua nota final considera ${ov.done} de ${ov.total} cabines com avaliação enviada.</span></div>`}
 
     <div class="result-hero">
       <${Ring} value=${ov.score10} size=${168} stroke=${15} />
       <div>
         <h1>Sua nota final</h1>
-        <p style=${{ margin: '2px 0 0', opacity: 0.85 }}>Média ponderada das notas por cabine (0 a 10).</p>
+        <p class="muted small" style=${{ margin: '2px 0 0' }}>Média ponderada das cabines, de 0 a 10.</p>
         <div class="result-kpis">
           ${showRank && html`<div class="kpi"><b>${ov.rank}º <small>de ${ov.n}</small></b><small>Sua posição</small></div>`}
           ${showRank && ov.beat != null && html`<div class="kpi"><b>${ov.beat}%</b><small>da turma superada</small></div>`}
@@ -88,8 +86,8 @@ export function StudentResult({ params, profile }) {
     </div>
 
     <div class="grid grid-2" style=${{ marginBottom: '28px' }}>
-      <div class="card"><h2 style=${{ marginBottom: '12px', fontSize: '1rem' }}>Distribuição das notas finais</h2><${Histogram} hist=${ov.hist} mark=${ov.score10} /></div>
-      <div class="card stack"><h2 style=${{ fontSize: '1rem' }}>Notas por cabine</h2>
+      <div class="card"><h2 style=${{ marginBottom: '12px' }}>Distribuição das notas finais</h2><${Histogram} hist=${ov.hist} mark=${ov.score10} /></div>
+      <div class="card stack"><h2>Notas por cabine</h2>
         ${sortBy(r.stations, 'order').map((s) => html`<div key=${s.stationId} class="bar-row" style=${{ gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,2fr) auto' }}>
           <span class="truncate" title=${s.title}>${s.title}</span>
           <${MarkLine} min=${s.stats.min} max=${s.stats.max} mean=${s.stats.mean} mine=${s.mine?.score10} />
@@ -97,7 +95,7 @@ export function StudentResult({ params, profile }) {
       </div>
     </div>
 
-    <${Section} title="Detalhes por cabine" icon="list-checks" hint="abra cada cabine para ver o checklist completo, a resolução e as estatísticas">
+    <${Section} title="Detalhes por cabine">
       ${sortBy(r.stations, 'order').map((s, i) => html`<${StationResult} key=${s.stationId} s=${s} index=${i + 1} defaultOpen=${i === 0} showRank=${showRank} />`)}
     <//>
   </div>`;
@@ -122,7 +120,7 @@ function StationResult({ s, index, defaultOpen, showRank }) {
   return html`<article class="res-station">
     <div class="res-head">
       <span class=${`station-num tone-${tone}`}>${index}</span>
-      <div class="grow"><h3>${s.title}</h3><div class="small muted">${[s.room, s.theme].filter(Boolean).join(' · ')}</div></div>
+      <div class="grow"><h3>${s.title}</h3><div class="small muted">${[s.room, s.theme].filter(Boolean).join(', ')}</div></div>
       <div class="muted small" style=${{ textAlign: 'right' }}>Média da turma<br /><b class="num" style=${{ color: 'var(--text)' }}>${fmtScore(s.stats.mean)}</b></div>
       <div class=${`res-score tone-${tone}`}><b>${mine ? fmtScore(mine.score10) : '—'}</b><small>${mine ? `${fmtPts(mine.points)} / ${fmtPts(mine.max)} pt` : 'sem avaliação'}</small></div>
       <button class="btn btn-ghost btn-sm" aria-expanded=${open} onClick=${() => setOpen(!open)}><${Icon} name=${open ? 'chevron-up' : 'chevron-down'} size=${16} />${open ? 'Recolher' : 'Abrir'}</button>
@@ -148,7 +146,7 @@ function StationResult({ s, index, defaultOpen, showRank }) {
             ${hardest.map((h) => html`<div key=${h.row.entry.id} class="bar-row"><span>${h.row.number}. ${h.row.entry.text}</span>
               <div class="stackbar"><span class="a" style=${{ width: `${(h.st.a / h.st.n) * 100}%` }}></span><span class="p" style=${{ width: `${(h.st.p / h.st.n) * 100}%` }}></span><span class="i" style=${{ width: `${(h.st.i / h.st.n) * 100}%` }}></span></div>
               <span class="small muted">${Math.round((h.st.a / h.st.n) * 100)}% adequado</span></div>`)}
-            <div class="legend"><span><i style=${{ background: 'var(--mint-accent)' }}></i>Adequado</span><span><i style=${{ background: 'var(--butter-accent)' }}></i>Parcial</span><span><i style=${{ background: 'var(--rose-accent)' }}></i>Inadequado</span></div></div>
+            <div class="legend"><span><i style=${{ background: 'var(--primary)' }}></i>Adequado</span><span><i style=${{ background: 'var(--butter-accent)' }}></i>Parcial</span><span><i style=${{ background: 'var(--text-3)' }}></i>Inadequado</span></div></div>
         </div>`}
         ${tab === 'solution' && html`<div class="stack">
           ${s.caseText && html`<div class="card card-flat"><h3 style=${{ marginBottom: '8px' }}>Caso clínico</h3><p class="case-text" style=${{ margin: 0 }}>${s.caseText}</p></div>`}

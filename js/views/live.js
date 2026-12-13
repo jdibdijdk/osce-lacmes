@@ -69,12 +69,12 @@ function Picker({ station, exam, students, evals, preview, onPick, backTo }) {
   const list = students.filter((s) => !q || norm(`${s.name} ${s.matricula || ''}`).includes(norm(q)));
 
   return html`<div class="big-pick">
-    <${PageHeader} title=${station.title} subtitle=${`${station.room || 'Cabine'} · ${exam?.title || ''} · ${fmtDate(exam?.date)}`} icon="clipboard-check" back=${backTo} backLabel=${preview ? 'Voltar ao editor' : 'Minhas cabines'} />
+    <${PageHeader} title=${station.title} subtitle=${[station.room || 'Cabine', exam?.title, fmtDate(exam?.date)].filter(Boolean).join(', ')} back=${backTo} backLabel=${preview ? 'Voltar ao editor' : 'Minhas cabines'} />
     ${preview ? html`<div class="card stack">
-        <${Badge} tone="butter" icon="flask-conical">Modo de teste<//>
-        <p style=${{ margin: 0 }}>Você verá a cabine exatamente como o avaliador. <strong>Nada é salvo</strong> — use para conferir checklist, documentos e cronômetro.</p>
+        <${Badge} tone="neutral" icon="flask-conical">Modo de teste<//>
+        <p style=${{ margin: 0 }}>Você vê a cabine como o avaliador. Nada é salvo.</p>
         <${Button} size="lg" icon="play" onClick=${() => onPick('teste')}>Começar teste<//></div>`
-    : students.length === 0 ? html`<${Empty} icon="users" title="Nenhum discente nesta prova" text="A coordenação precisa adicionar os participantes na aba Participantes da prova." />`
+    : students.length === 0 ? html`<${Empty} icon="users" title="Nenhum discente nesta prova" text="Adicione participantes na aba Participantes da prova." />`
       : html`
       <div class="card stack">
         <div class="row-between"><strong>Progresso da cabine</strong><span class="muted num">${done} de ${students.length} avaliados</span></div>
@@ -164,7 +164,7 @@ function Sheet({ station, exam, checklist, media, student, existing, preview, pr
 
   if (result) {
     return html`<div class="big-pick"><div class="card done-score">
-      <span class="empty-icon tone-ok" style=${{ background: 'var(--mint-bg)', color: 'var(--mint-ink)' }}><${Icon} name="circle-check" size=${34} /></span>
+      <span class="empty-icon" style=${{ color: 'var(--primary-text)' }}><${Icon} name="circle-check" size=${30} /></span>
       <h2>Avaliação enviada</h2><p class="muted" style=${{ margin: 0 }}>${student.name}</p>
       <div class="big num">${fmtScore(result.score10)}</div>
       <div class="muted">${fmtPts(result.points)} de ${fmtPts(result.max)} pontos</div>
@@ -195,7 +195,7 @@ function Sheet({ station, exam, checklist, media, student, existing, preview, pr
         <${ChecklistView} checklist=${checklist} answers=${answers} onChange=${change} mediaById=${mediaById} onOpenMedia=${present} missingIds=${missing} compact=${compact} />
         <div class="card" style=${{ marginTop: '18px' }}>
           <${Field} label="Observações sobre o desempenho (opcional)" hint=${preview ? '' : 'O discente vê este comentário quando a coordenação publicar os resultados.'}>
-            <${Textarea} rows=${3} value=${comment} onInput=${(e) => changeComment(e.target.value)} placeholder="Ex.: boa condução, mas esqueceu de checar o pulso…" /><//>
+            <${Textarea} rows=${3} value=${comment} onInput=${(e) => changeComment(e.target.value)} /><//>
         </div>
       </div>
 

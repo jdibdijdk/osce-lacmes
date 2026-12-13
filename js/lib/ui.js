@@ -43,7 +43,7 @@ export function Loading({ label = 'Carregando…', inline }) {
 
 export function Empty({ icon = 'folder-open', title, text, action, compact }) {
   return html`<div class=${clsx('empty', compact && 'empty-compact')}>
-    <span class="empty-icon"><${Icon} name=${icon} size=${compact ? 26 : 34} /></span>
+    <span class="empty-icon"><${Icon} name=${icon} size=${compact ? 22 : 26} /></span>
     <h3>${title}</h3>
     ${text && html`<p>${text}</p>`}
     ${action && html`<div class="empty-action">${action}</div>`}
@@ -66,7 +66,6 @@ export function PageHeader({ title, subtitle, icon, actions, back, backLabel = '
     ${back && html`<a class="back-link" href=${`#${back}`}><${Icon} name="arrow-left" size=${16} />${backLabel}</a>`}
     <div class="page-head-row">
       <div class="page-head-title">
-        ${icon && html`<span class="page-head-icon"><${Icon} name=${icon} size=${24} /></span>`}
         <div><h1>${title}${badge}</h1>${subtitle && html`<p class="muted">${subtitle}</p>`}</div>
       </div>
       ${actions && html`<div class="page-head-actions">${actions}</div>`}
@@ -84,9 +83,9 @@ export function Section({ title, icon, actions, children, class: cls, hint }) {
   </section>`;
 }
 
-export function Stat({ icon, label, value, tone = 'lav', sub }) {
-  return html`<div class="stat"><span class=${clsx('stat-icon', `tone-${tone}`)}><${Icon} name=${icon} size=${20} /></span>
-    <div><div class="stat-value">${value}</div><div class="stat-label">${label}</div>${sub && html`<div class="stat-sub">${sub}</div>`}</div></div>`;
+// Resumo em linha (rótulo + valor), para quando o número é informação de trabalho e não vitrine.
+export function Facts({ items }) {
+  return html`<dl class="facts">${items.filter(Boolean).map((it) => html`<div key=${it.label}><dt>${it.label}</dt><dd>${it.value}</dd></div>`)}</dl>`;
 }
 
 // ── abas (padrão WAI-ARIA) ───────────────────────────────────────────────────

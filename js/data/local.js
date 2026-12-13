@@ -78,6 +78,17 @@ export function createLocalStore() {
     if (notifyAll) notify();
   }
 
+  // Começa do zero: mantém só a conta do coordenador de demonstração.
+  function startEmpty() {
+    const seed = buildSeed();
+    const path = Object.keys(seed.docs).find((k) => k.startsWith('users/') && seed.docs[k].role === 'coordenador');
+    const uid = path ? idOf(path) : null;
+    docs = path ? { [path]: seed.docs[path] } : {};
+    accounts = Object.fromEntries(Object.entries(seed.accounts).filter(([, a]) => a.uid === uid));
+    persist();
+    notify();
+  }
+
   let pending = false;
   function notify() {
     if (pending) return;
@@ -118,6 +129,8 @@ export function createLocalStore() {
     mode: 'demo',
     newId: autoId,
     resetDemo: () => reset(true),
+    clearDemo: () => startEmpty(),
+    hasAccount: (email) => !!accounts[String(email).trim().toLowerCase()],
 
     auth: {
       onChange(cb) {

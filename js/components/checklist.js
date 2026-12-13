@@ -86,16 +86,16 @@ function ReviewItem({ row, answer, stat }) {
       <div class="cl-text">${item.text}
         ${m ? html`<div class="small muted" style=${{ marginTop: '2px' }}>${item.desc?.[level] || m.label}</div>` : html`<div class="small muted" style=${{ marginTop: '2px' }}>Sem marcação</div>`}</div>
       <div style=${{ textAlign: 'right' }}>
-        ${m ? html`<span class=${`lvl-tag tone-${m.tone}`} style=${{ display: 'inline-flex', gap: '6px', alignItems: 'center', padding: '4px 11px', borderRadius: '999px', background: 'var(--t-bg)', color: 'var(--t-ink)', fontWeight: 600, fontSize: '.8rem' }}><${Icon} name=${m.icon} size=${15} />${m.label}</span>` : html`<${Badge}>Não marcado<//>`}
+        ${m ? html`<span class=${`lvl-tag tone-${m.tone}`}><${Icon} name=${m.icon} size=${15} />${m.label}</span>` : html`<${Badge}>Não marcado<//>`}
         <div class="cl-pts" style=${{ marginTop: '4px' }}>${fmtPts(pointsFor(item, level))} / ${fmtPts(item.pts?.a)} pt</div>
       </div>
     </div>
     ${item.subtasks?.length > 0 && html`<div class="cl-subtasks">${item.subtasks.map((s) => html`<div key=${s.id} class="sub-chip" data-done=${done.includes(s.id)} style=${{ cursor: 'default' }}>
-      <span class="box"><${Icon} name="check" size=${14} stroke=${3.2} /></span><span>${s.text}<span class="sr-only">${done.includes(s.id) ? ' — feito' : ' — não feito'}</span></span></div>`)}</div>`}
+      <span class="box"><${Icon} name="check" size=${14} stroke=${3.2} /></span><span>${s.text}<span class="sr-only">${done.includes(s.id) ? ', feito' : ', não feito'}</span></span></div>`)}</div>`}
     ${stat && stat.n > 0 && html`<div class="row" style=${{ gap: '14px', flexWrap: 'nowrap' }}>
       <div class="stackbar grow" role="img" aria-label=${`Turma: ${Math.round(stat.a / stat.n * 100)}% adequado, ${Math.round(stat.p / stat.n * 100)}% parcial, ${Math.round(stat.i / stat.n * 100)}% inadequado`}>
         <span class="a" style=${{ width: `${stat.a / stat.n * 100}%` }}></span><span class="p" style=${{ width: `${stat.p / stat.n * 100}%` }}></span><span class="i" style=${{ width: `${stat.i / stat.n * 100}%` }}></span></div>
-      <span class="small muted" style=${{ whiteSpace: 'nowrap' }}>${pct}% da turma teve o mesmo nível</span>
+      <span class="small muted" style=${{ whiteSpace: 'nowrap' }}>${pct}% da turma no mesmo nível</span>
     </div>`}
   </article>`;
 }

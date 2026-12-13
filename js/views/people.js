@@ -52,18 +52,18 @@ export function People({ profile, query }) {
   }
 
   return html`<div>
-    <${PageHeader} title="Pessoas" icon="users" subtitle="Crie contas, defina papéis e desative acessos."
+    <${PageHeader} title="Pessoas"
       actions=${html`<${Button} variant="soft" icon="file-up" onClick=${() => setImporting(true)}>Importar discentes<//><${Button} icon="user-plus" onClick=${() => setForm({})}>Nova pessoa<//>`} />
     <${Tabs} tabs=${TABS.map((t) => ({ ...t, badge: t.id === 'todos' ? all.length : all.filter((u) => u.role === t.id).length }))} value=${tab} onChange=${setTab} label="Filtrar por papel" />
     <${TabPanel} id=${tab}>
       <div class="toolbar"><div class="searchbox"><${Icon} name="search" size=${18} /><input class="input" type="search" placeholder="Buscar por nome, e-mail ou matrícula" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Buscar pessoas" /></div></div>
-      ${list.length === 0 ? html`<div class="card"><${Empty} icon="users" title=${all.length ? 'Ninguém encontrado' : 'Nenhuma pessoa cadastrada'} text=${all.length ? 'Ajuste a busca ou o filtro de papel.' : 'Crie as contas de avaliadores e modelos para designá-los às cabines.'} /></div>`
+      ${list.length === 0 ? html`<div class="card"><${Empty} icon="users" title=${all.length ? 'Ninguém encontrado' : 'Nenhuma pessoa cadastrada'} text=${all.length ? 'Ajuste a busca ou o filtro de papel.' : undefined} /></div>`
     : html`<div class="table-wrap"><table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Situação</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
       ${list.map((u) => { const r = ROLES[u.role] || ROLES.discente; const me = u.id === profile.id; return html`<tr key=${u.id} style=${{ opacity: u.active === false ? 0.6 : 1 }}>
-        <td><div class="row" style=${{ flexWrap: 'nowrap' }}><${Avatar} name=${u.name} role=${u.role} size=${34} /><div><b>${u.name}${me ? ' (você)' : ''}</b>${u.matricula && html`<div class="small muted">Matrícula ${u.matricula}</div>`}</div></div></td>
+        <td><div class="row" style=${{ flexWrap: 'nowrap' }}><${Avatar} name=${u.name} role=${u.role} size=${30} /><div><b>${u.name}${me ? ' (você)' : ''}</b>${u.matricula && html`<div class="small muted">Matrícula ${u.matricula}</div>`}</div></div></td>
         <td class="muted">${u.email}</td>
-        <td><${Badge} tone=${r.tone} icon=${r.icon}>${r.label}<//></td>
-        <td>${u.active === false ? html`<${Badge} tone="rose" icon="lock">Desativado<//>` : html`<${Badge} tone="mint" icon="circle-check">Ativo<//>`}</td>
+        <td><${Badge} tone=${r.tone}>${r.label}<//></td>
+        <td>${u.active === false ? html`<${Badge} tone="rose" icon="lock">Desativado<//>` : html`<${Badge} tone="neutral">Ativo<//>`}</td>
         <td style=${{ textAlign: 'right', whiteSpace: 'nowrap' }}>
           <${IconButton} icon="pencil" label=${`Editar ${u.name}`} size=${17} onClick=${() => setForm({ user: u })} />
           <${IconButton} icon="key-round" label=${`Enviar link de nova senha para ${u.name}`} size=${17} onClick=${() => reset(u)} />
@@ -155,12 +155,12 @@ function ImportStudents({ me, onClose }) {
     footer=${rows
     ? html`${ok.length > 0 && html`<${Button} variant="soft" icon="download" onClick=${exportCreds}>Baixar senhas temporárias (CSV)<//>`}<${Button} onClick=${onClose}>Concluir<//>`
     : html`<${Button} variant="ghost" onClick=${onClose}>Cancelar<//><${Button} icon="user-plus" loading=${busy} onClick=${run}>Criar contas<//>`}>
-    ${!rows ? html`<div class="stack-sm"><p class="muted" style=${{ margin: 0 }}>Cole uma linha por discente no formato <span class="kbd">nome; e-mail; matrícula</span> (a matrícula é opcional). Dá para copiar direto de uma planilha. Cada conta recebe uma senha temporária.</p>
-      <${Textarea} rows=${10} value=${text} onInput=${(e) => setText(e.target.value)} placeholder=${'Ana Souza; ana@exemplo.com; 20231001\nBruno Lima; bruno@exemplo.com; 20231002'} aria-label="Lista de discentes" />
+    ${!rows ? html`<div class="stack-sm"><p class="muted" style=${{ margin: 0 }}>Uma linha por discente: <span class="kbd">nome; e-mail; matrícula</span>. A matrícula é opcional e cada conta recebe uma senha temporária.</p>
+      <${Textarea} rows=${10} value=${text} onInput=${(e) => setText(e.target.value)} aria-label="Lista de discentes" />
       <span class="small muted">${plural(parse().length, 'linha', 'linhas')} reconhecida${parse().length === 1 ? '' : 's'}.</span></div>`
-    : html`<div class="stack-sm"><div class="row"><${Badge} tone="mint" icon="circle-check">${ok.length} criadas<//><${Badge} tone="rose" icon="circle-alert">${rows.filter((r) => r.status === 'erro').length} com erro<//>${busy && html`<span class="spinner spinner-sm"></span>`}</div>
+    : html`<div class="stack-sm"><div class="row"><${Badge} tone="neutral" icon="circle-check">${ok.length} criadas<//><${Badge} tone="rose" icon="circle-alert">${rows.filter((r) => r.status === 'erro').length} com erro<//>${busy && html`<span class="spinner spinner-sm"></span>`}</div>
       <div class="table-wrap"><table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>Resultado</th></tr></thead><tbody>${rows.map((r, i) => html`<tr key=${i}><td>${r.name}</td><td class="muted">${r.email}</td>
-        <td>${r.status === 'ok' ? html`<${Badge} tone="mint" icon="circle-check">Criada<//>` : html`<${Badge} tone="rose" icon="circle-alert">${r.msg}<//>`}</td></tr>`)}</tbody></table></div>
+        <td>${r.status === 'ok' ? html`<${Badge} tone="neutral" icon="circle-check">Criada<//>` : html`<${Badge} tone="rose" icon="circle-alert">${r.msg}<//>`}</td></tr>`)}</tbody></table></div>
       ${ok.length > 0 && html`<p class="small muted" style=${{ margin: 0 }}>Baixe o CSV com as senhas temporárias agora — elas não aparecem de novo.</p>`}</div>`}
   <//>`;
 }
