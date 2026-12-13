@@ -1,0 +1,123 @@
+rules_version = '2';
+
+// Regras de segurança do Gerenciador OSCE.
+// Papéis (users/{uid}.role): coordenador · avaliador · modelo · discente.
+// Para entender o modelo de dados, veja o README.md.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── funções auxiliares ──────────────────────────────────────────────────
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(profilePath()); }
+    function me() { return get(profilePath()).data; }
+    function isActiveUser() { return hasProfile() && me().get('active', true) != false; }
+    function hasRole(r) { return isActiveUser() && me().role == r; }
+
+    function isCoord() { return hasRole('coordenador'); }
+    function isEvaluator() { return hasRole('avaliador'); }
+    function isModel() { return hasRole('modelo'); }
+    function isStudent() { return hasRole('discente'); }
+    function isStaff() { return isCoord() || isEvaluator() || isModel(); }
+
+    function stationDoc(sid) { return get(/databases/$(database)/documents/stations/$(sid)).data; }
+    function examDoc(eid) { return get(/databases/$(database)/documents/exams/$(eid)).data; }
+    function isEvaluatorOf(sid) { return isEvaluator() && request.auth.uid in stationDoc(sid).get('evaluatorIds', []); }
+    function isModelOf(sid) { return isModel() && request.auth.uid in stationDoc(sid).get('modelIds', []); }
+
+    // ── usuários ────────────────────────────────────────────────────────────
+    // O primeiro coordenador é promovido no console do Firebase (veja o README).
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isCoord()
+                    || (isEvaluator() && resource.data.role == 'discente'));
+      // Avaliadores só listam discentes (para escolher quem avaliar); a consulta precisa filtrar role == 'discente'.
+      allow list: if isCoord() || (isEvaluator() && resource.data.role == 'discente');
+
+      // Qualquer pessoa autenticada cria o PRÓPRIO perfil, sempre como discente.
+      allow create: if isCoord() || (
+        signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'discente'
+        && request.resource.data.get('active', true) == true
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'active', 'matricula', 'createdAt', 'createdBy'])
+      );
+      // O próprio usuário edita só nome e matrícula; papel e situação são da coordenação.
+      allow update: if isCoord() || (
+        isActiveUser() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'matricula', 'updatedAt'])
+      );
+      allow delete: if isCoord();
+    }
+
+    // ── provas ──────────────────────────────────────────────────────────────
+    match /exams/{eid} {
+      allow read: if isStaff() || (isStudent() && request.auth.uid in resource.data.studentIds);
+      allow write: if isCoord();
+    }
+
+    // ── cabines ─────────────────────────────────────────────────────────────
+    match /stations/{sid} {
+      allow read: if isCoord()
+        || (isEvaluator() && request.auth.uid in resource.data.evaluatorIds)
+        || (isModel() && request.auth.uid in resource.data.modelIds);
+      allow write: if isCoord();
+
+      // Documentos apresentáveis (imagens, áudios, laudos…): coordenação e avaliadores da cabine.
+      match /media/{mid} {
+        allow read: if isCoord() || isEvaluatorOf(sid);
+        allow write: if isCoord();
+      }
+
+      // Arquivos grandes guardados no Firestore (sem Storage): pedaços em base64 de ~920 KB cada.
+      match /files/{fid}/parts/{pid} {
+        allow read: if isCoord() || isEvaluatorOf(sid);
+        allow write: if isCoord()
+          && request.resource.data.keys().hasOnly(['i', 'd'])
+          && request.resource.data.d is string && request.resource.data.d.size() <= 950000;
+        allow delete: if isCoord();
+      }
+
+      // Conteúdo restrito: cada papel lê só o que precisa.
+      match /private/{doc} {
+        allow read: if isCoord()
+          || (doc == 'checklist' && isEvaluatorOf(sid))   // avaliador: checklist
+          || (doc == 'script' && isModelOf(sid));          // modelo: roteiro de perguntas e respostas
+        allow write: if isCoord();                         // resolução (feedback) só chega ao discente via results
+      }
+    }
+
+    // ── avaliações (uma por cabine × discente; id = stationId_studentId) ─────
+    match /evaluations/{evalId} {
+      function evalOk() {
+        let d = request.resource.data;
+        return isEvaluatorOf(d.stationId)
+          && evalId == d.stationId + '_' + d.studentId
+          && d.evaluatorId == request.auth.uid
+          && d.status in ['draft', 'submitted']
+          && stationDoc(d.stationId).examId == d.examId
+          && examDoc(d.examId).status != 'encerrada'
+          && d.studentId in examDoc(d.examId).studentIds;
+      }
+
+      allow get: if isCoord() || isEvaluatorOf(evalId.split('_')[0]);
+      allow list: if isCoord()
+        || (isEvaluator() && resource.data.evaluatorId == request.auth.uid)
+        || isEvaluatorOf(resource.data.stationId);
+
+      allow create: if isCoord() || evalOk();
+      // Depois de enviada, só a coordenação mexe (reabrir/corrigir).
+      allow update: if isCoord() || (
+        evalOk()
+        && resource.data.status != 'submitted'
+        && request.resource.data.stationId == resource.data.stationId
+        && request.resource.data.studentId == resource.data.studentId
+      );
+      allow delete: if isCoord();
+    }
+
+    // ── resultados publicados (cópia pronta para o discente) ────────────────
+    match /results/{rid} {
+      allow read: if isCoord() || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if isCoord();
+    }
+  }
+}
