@@ -17,6 +17,14 @@ Sistema web para montar e aplicar provas OSCE: **provas → cabines → caso, do
 
 ## Testar agora (modo demonstração)
 
+### Opção 1 — um único arquivo HTML
+
+Abra **[`osce-lacmes.html`](osce-lacmes.html)** com duplo clique. Tudo está dentro dele (CSS, JavaScript, fontes, ícones e arquivos de exemplo), sem instalar nada e sem internet. Os dados fictícios ficam só no seu navegador.
+
+Para usar com Firebase, abra o arquivo num editor de texto e troque `window.OSCE_FIREBASE_CONFIG = null;` pelo objeto `firebaseConfig` do console; depois hospede o arquivo em https (por exemplo no Firebase Hosting, renomeado para `index.html`). Não abra do disco nesse caso. Para regerá-lo após mudar o código: `npm run build:single`.
+
+### Opção 2 — pasta do projeto
+
 Com `js/firebase-config.js` em `null` o site usa dados fictícios salvos só no seu navegador.
 
 ```bash
@@ -132,6 +140,7 @@ Limites conhecidos: avaliadores conseguem listar nome, e-mail e matrícula dos *
 ```bash
 npm install                  # só necessário para (re)gerar vendor/ e rodar testes
 npm run build                # regenera vendor/firebase.js, vendor/preact-htm.js, fontes e js/lib/icons.js
+npm run build:single         # regenera o osce-lacmes.html (arquivo único)
 npm run emulators            # Auth + Firestore + Storage locais (precisa de Java)
 npm run seed:emulator        # popula o emulador com os dados de demonstração
 npm run serve                # em outro terminal; abra http://localhost:5173/?emulator

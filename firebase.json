@@ -4,7 +4,7 @@
     "cleanUrls": true,
     "ignore": [
       "firebase.json", "firestore.rules", "firestore.indexes.json", "storage.rules",
-      "package.json", "package-lock.json", "README.md", "tools/**", "tests/**", "node_modules/**", "**/.*"
+      "package.json", "package-lock.json", "README.md", "osce-lacmes.html", "tools/**", "tests/**", "node_modules/**", "**/.*"
     ],
     "headers": [
       { "source": "**/*.@(woff2|svg|wav|png|jpg|webp)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

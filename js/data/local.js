@@ -204,6 +204,8 @@ export function createLocalStore() {
       // `idb://` precisa virar um blob: URL; qualquer outra URL passa direto.
       url(f) {
         const u = f?.url || '';
+        // Versão de arquivo único (osce-lacmes.html): os exemplos vêm embutidos na própria página.
+        if (globalThis.__OSCE_ASSETS__?.[u]) return globalThis.__OSCE_ASSETS__[u];
         if (!u.startsWith('idb://')) return u;
         if (urlCache.has(u)) return urlCache.get(u);
         return idbDo('readonly', (s) => s.get(u.slice(6))).then((blob) => {
