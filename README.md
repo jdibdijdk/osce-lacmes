@@ -58,8 +58,8 @@ export const firebaseConfig = {
 
 | Onde no console | O que fazer |
 |---|---|
-| **Authentication → Método de login** | Ativar **E-mail/senha**. |
-| **Authentication → Configurações → Domínios autorizados** | Se o site ficar fora de `*.web.app`/`*.firebaseapp.com`, adicionar o domínio. |
+| **Authentication** | Clique em **Começar** (sem isso o login falha com `CONFIGURATION_NOT_FOUND`) → **Método de login** → ative **E-mail/senha**. |
+| **Authentication → Configurações → Domínios autorizados** | Se o site ficar fora de `*.web.app`/`*.firebaseapp.com` (por exemplo no GitHub Pages, `seu-usuario.github.io`), adicione o domínio. Sem isso o login dá “domínio não autorizado”. |
 | **Firestore Database** | **Criar banco de dados** (modo de produção; região `southamerica-east1` é a de São Paulo). |
 | **Storage** | **Começar** (guarda imagens, áudios, vídeos e PDFs enviados). Dependendo do plano, o Firebase pode exigir o plano Blaze (pago por uso, com cota gratuita). Sem Storage o sistema continua funcionando, só não aceita upload de arquivos; vídeos de resolução podem ser links do YouTube/Vimeo. |
 
@@ -72,6 +72,7 @@ firebase use --add            # escolha o projeto
 firebase deploy               # regras do Firestore + Storage + hospedagem
 ```
 
+- Sem instalar nada: no console, **Firestore Database → Regras**, cole o conteúdo de [`firestore.rules`](firestore.rules) e clique em **Publicar** (o banco novo vem bloqueado para todos, e o site só funciona depois disso). O mesmo vale para [`storage.rules`](storage.rules) em **Storage → Regras**.
 - `firebase deploy --only firestore:rules,storage` publica **só as regras** (se hospedar o site em outro lugar, como GitHub Pages ou o servidor da faculdade).
 - Na primeira publicação das regras do Storage o CLI pergunta se pode conceder a função **“Firebase Rules Firestore Service Agent”** ao projeto. **Responda sim**: é isso que permite ao Storage consultar o papel da pessoa no Firestore (somente o coordenador envia arquivos).
 
@@ -113,6 +114,16 @@ O sistema **só sai da demonstração quando há um `firebaseConfig`**; enquanto
 4. Cadastre as provas de verdade. Os dados da demonstração **não são copiados** para o Firebase: eles ficam só no navegador onde foram criados. Para usar o modo demonstração como ponto de partida, entre com a conta de coordenação e use **Conta → Começar do zero**.
 
 Os documentos apresentados (laudo, monitor etc.) não trazem a palavra “simulado” nem “fictício”: aparecem como documentos reais para o discente na cabine.
+
+## Se algo não abrir
+
+| Sintoma | Causa e solução |
+|---|---|
+| Só aparece **“Carregando…”** (ou uma tela “Não foi possível abrir o sistema”) | Um arquivo `.js` está com erro. O mais comum é colar o trecho do console do Firebase inteiro em `js/firebase-config.js`: ali só pode haver `export const firebaseConfig = { … };` — sem `import { initializeApp } …`, sem `initializeApp(…)` e sem um segundo `const`. Abra o console do navegador (F12) para ver a linha do erro. |
+| Login: `CONFIGURATION_NOT_FOUND` | Em **Authentication**, clique em **Começar** e ative **E-mail/senha**. |
+| Login: domínio não autorizado | Adicione o endereço do site em **Authentication → Configurações → Domínios autorizados**. |
+| “Missing or insufficient permissions” depois do login | As regras ainda não foram publicadas (veja o passo 3). |
+| Entra, mas não vê Provas e Pessoas | A conta ainda é *discente*: faça o passo 4 (campo `role` = `coordenador`). |
 
 ## Modelo de dados
 
