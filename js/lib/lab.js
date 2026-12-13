@@ -1,5 +1,5 @@
-// Exames laboratoriais simulados: modelos prontos + regras de sinalização (↑ ↓).
-// O coordenador escolhe um modelo, ajusta os valores do caso e o sistema monta o "laudo" — sem PDF.
+// Exames laboratoriais: modelos prontos + regras de sinalização (↑ ↓).
+// O coordenador escolhe um modelo, ajusta os valores do caso e o sistema monta o laudo, sem PDF.
 
 /** Lê números no formato brasileiro: "7,35", "7.500" (milhar) ou "-2". */
 export const parseNum = (v) => {
@@ -120,8 +120,9 @@ export function newLabFromTemplate(tpl, ids) {
     title: tpl.name,
     material: tpl.material,
     patient: { name: '', age: '', sex: '' },
+    lab: '',
     collected: '',
-    requester: '',
+    responsible: '',
     notes: '',
     rows: tpl.rows.map((row) => ({ id: ids(), ...row })),
   };

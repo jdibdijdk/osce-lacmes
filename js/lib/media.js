@@ -6,7 +6,7 @@ export const MEDIA_TYPES = {
   video: { label: 'Vídeo', icon: 'film', tone: 'neutral', accept: 'video/*' },
   pdf: { label: 'PDF', icon: 'file-text', tone: 'neutral', accept: 'application/pdf' },
   lab: { label: 'Exame laboratorial', icon: 'flask-conical', tone: 'neutral', accept: '' },
-  vitals: { label: 'Monitor de sinais vitais', icon: 'activity', tone: 'neutral', accept: '' },
+  vitals: { label: 'Sinais vitais', icon: 'activity', tone: 'neutral', accept: '' },
   text: { label: 'Texto / resultado', icon: 'notebook-text', tone: 'neutral', accept: '' },
 };
 

@@ -1,4 +1,4 @@
-// Documentos da cabine: imagens, GIFs, áudios, vídeos, PDFs, exames laboratoriais simulados, monitor e texto.
+// Documentos da cabine: imagens, GIFs, áudios, vídeos, PDFs, exames laboratoriais, sinais vitais e texto.
 import { html, useState, useRef } from '../lib/preact.js';
 import { db, errMsg } from '../data/index.js';
 import {
@@ -45,7 +45,7 @@ export function MediaEditor({ station }) {
       <p class="muted" style=${{ margin: 0, maxWidth: '62ch' }}>Tudo o que o avaliador pode apresentar ao discente nesta cabine. Ao clicar, só o documento escolhido abre em tela cheia.</p>
       <${Button} icon="plus" onClick=${() => setAdding(true)}>Adicionar documento<//>
     </div>
-    ${list.length === 0 ? html`<div class="card"><${Empty} icon="image" title="Nenhum documento ainda" text="Envie imagens, áudios e vídeos, ou crie um exame laboratorial simulado sem precisar de PDF."
+    ${list.length === 0 ? html`<div class="card"><${Empty} icon="image" title="Nenhum documento ainda" text="Envie imagens, áudios e vídeos, ou crie um exame laboratorial sem precisar de PDF."
       action=${html`<${Button} icon="plus" onClick=${() => setAdding(true)}>Adicionar documento<//>`} /></div>`
     : html`<div class="grid grid-auto">${list.map((m, i) => html`<${MediaCard} key=${m.id} m=${m} onEdit=${() => setForm({ media: m })} onRemove=${() => remove(m)} onUp=${i > 0 && (() => move(i, -1))} onDown=${i < list.length - 1 && (() => move(i, 1))} />`)}</div>`}
     ${adding && html`<${AddModal} onClose=${() => setAdding(false)} onPick=${(type) => { setAdding(false); setForm({ type }); }} />`}
@@ -84,7 +84,7 @@ function AddModal({ onClose, onPick }) {
   const opts = [
     { type: 'file', icon: 'upload', tone: 'sky', title: 'Arquivo', text: 'Imagem, GIF, áudio, vídeo ou PDF do seu computador.' },
     { type: 'lab', icon: 'flask-conical', tone: 'mint', title: 'Exame laboratorial', text: 'Monte hemograma, gasometria etc. com valores e sinais ↑↓ — sem PDF.' },
-    { type: 'vitals', icon: 'activity', tone: 'butter', title: 'Monitor de sinais vitais', text: 'FC, PA, SpO₂, FR e temperatura num monitor simulado.' },
+    { type: 'vitals', icon: 'activity', tone: 'butter', title: 'Sinais vitais', text: 'FC, PA, SpO₂, FR e temperatura, só os valores.' },
     { type: 'text', icon: 'notebook-text', tone: 'neutral', title: 'Texto / resultado', text: 'Exame físico, laudo ou qualquer resultado em texto.' },
   ];
   return html`<${Modal} title="Adicionar documento" icon="plus" onClose=${onClose} size="md">
@@ -110,7 +110,7 @@ function MediaForm({ station, media, type: newType, count, onClose }) {
   const [d, setD] = useState(() => media ? structuredClone(media) : {
     type: newType === 'file' ? null : newType, name: '', examName: '', showAs: 'exam', trigger: '', file: null, start: '', end: '', loop: false,
     ...(newType === 'lab' ? { lab: newLabFromTemplate(LAB_TEMPLATES[0], () => uid('r')), examName: LAB_TEMPLATES[0].name } : {}),
-    ...(newType === 'vitals' ? { vitals: { fc: '', pas: '', pad: '', fr: '', spo2: '', temp: '', glic: '', rhythm: '', wave: true }, examName: 'Sinais vitais' } : {}),
+    ...(newType === 'vitals' ? { vitals: { fc: '', pas: '', pad: '', fr: '', spo2: '', temp: '', glic: '' }, examName: 'Sinais vitais' } : {}),
     ...(newType === 'text' ? { text: { title: '', body: '' }, examName: 'Exame físico' } : {}),
   });
   const [busy, setBusy] = useState(false);
@@ -210,13 +210,13 @@ function LabEditor({ lab, onChange, onTitle }) {
     const tpl = LAB_TEMPLATES.find((t) => t.id === id);
     if (!tpl) return;
     if (lab.rows.some((r) => r.name) && !(await confirmDialog({ title: `Trocar para “${tpl.name}”?`, message: 'Os resultados digitados atualmente serão substituídos pelos valores normais do modelo.', confirmLabel: 'Trocar modelo', icon: 'flask-conical' }))) return;
-    onChange({ ...newLabFromTemplate(tpl, () => uid('r')), patient: lab.patient, collected: lab.collected, requester: lab.requester, notes: lab.notes });
+    onChange({ ...newLabFromTemplate(tpl, () => uid('r')), lab: lab.lab, patient: lab.patient, collected: lab.collected, responsible: lab.responsible, notes: lab.notes });
     onTitle?.(tpl.name);
   };
   const p = lab.patient || {};
   return html`<div class="stack">
     <div class="card card-flat stack-sm">
-      <div class="row-between"><strong>Exame laboratorial simulado</strong>
+      <div class="row-between"><strong>Exame laboratorial</strong>
         <${Select} class="input-sm" style=${{ width: 'auto', maxWidth: '260px' }} aria-label="Carregar modelo de exame" value="" onChange=${(e) => applyTemplate(e.target.value)}>
           <option value="">Carregar modelo…</option>${LAB_TEMPLATES.map((t) => html`<option key=${t.id} value=${t.id}>${t.name}</option>`)}<//></div>
       <div class="form-grid">
@@ -225,8 +225,10 @@ function LabEditor({ lab, onChange, onTitle }) {
         <${Field} label="Paciente"><${Input} value=${p.name} onInput=${(e) => set({ patient: { ...p, name: e.target.value } })} /><//>
         <div class="form-grid"><${Field} label="Idade"><${Input} value=${p.age} onInput=${(e) => set({ patient: { ...p, age: e.target.value } })} placeholder="72 anos" /><//>
           <${Field} label="Sexo"><${Input} value=${p.sex} onInput=${(e) => set({ patient: { ...p, sex: e.target.value } })} placeholder="M" /><//></div>
-        <${Field} label="Coleta"><${Input} value=${lab.collected} onInput=${(e) => set({ collected: e.target.value })} placeholder="Hoje, 11:42" /><//>
-        <${Field} label="Solicitante"><${Input} value=${lab.requester} onInput=${(e) => set({ requester: e.target.value })} /><//>
+        <${Field} label="Laboratório" hint="Nome no cabeçalho do laudo."><${Input} value=${lab.lab} onInput=${(e) => set({ lab: e.target.value })} placeholder="Laboratório de Análises Clínicas" /><//>
+        <${Field} label="Responsável técnico (opcional)"><${Input} value=${lab.responsible} onInput=${(e) => set({ responsible: e.target.value })} /><//>
+        <${Field} label="Coleta (opcional)"><${Input} value=${lab.collected} onInput=${(e) => set({ collected: e.target.value })} /><//>
+        <p class="field-hint span-2" style=${{ margin: 0 }}>O solicitante é o nome do discente avaliado e a data e hora da solicitação são as do momento em que o avaliador abre o exame.</p>
       </div>
       <div style=${{ overflowX: 'auto' }}><table class="lab-edit-table">
         <thead><tr><th>Exame</th><th>Resultado</th><th>Unidade</th><th>Mín.</th><th>Máx.</th><th>Sinal</th><th></th></tr></thead>
@@ -249,13 +251,12 @@ function LabEditor({ lab, onChange, onTitle }) {
 function VitalsEditor({ v, onChange }) {
   const f = (k, label, ph, unit) => html`<${Field} label=${unit ? `${label} (${unit})` : label}><${Input} value=${v[k] ?? ''} placeholder=${ph} onInput=${(e) => onChange({ ...v, [k]: e.target.value })} /><//>`;
   return html`<div class="stack">
-    <div class="card card-flat stack-sm"><strong>Monitor de sinais vitais</strong>
+    <div class="card card-flat stack-sm"><strong>Sinais vitais</strong>
       <div class="form-grid" style=${{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))' }}>
         ${f('fc', 'FC', '176', 'bpm')}${f('pas', 'PA sistólica', '88', 'mmHg')}${f('pad', 'PA diastólica', '56', 'mmHg')}
         ${f('spo2', 'SpO₂', '90', '%')}${f('fr', 'FR', '26', 'irpm')}${f('temp', 'Temperatura', '36,5', '°C')}
-        ${f('glic', 'Glicemia (opcional)', '', 'mg/dL')}<div style=${{ gridColumn: 'span 2' }}>${f('rhythm', 'Ritmo (opcional)')}</div>
+        ${f('glic', 'Glicemia (opcional)', '', 'mg/dL')}
       </div>
-      <${Switch} checked=${v.wave !== false} onChange=${(w) => onChange({ ...v, wave: w })} label="Mostrar traçado do ECG animado" />
     </div>
     <div class="preview-box" style=${{ background: '#000' }}><${VitalsMonitor} v=${v} /></div>
   </div>`;

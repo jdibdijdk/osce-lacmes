@@ -3,6 +3,7 @@ import { html, useState, useMemo } from '../lib/preact.js';
 import { db, errMsg } from '../data/index.js';
 import { Modal, Button, Icon, Badge, Loading, ErrorState, Field, Textarea, useDoc, useAsync, toast, confirmDialog } from '../lib/ui.js';
 import { ChecklistView } from './checklist.js';
+import { printSheet } from './sheet.js';
 import { scoreChecklist } from '../lib/scoring.js';
 import { fmtScore, fmtPts, fmtDateTime } from '../lib/util.js';
 
@@ -15,6 +16,10 @@ export function EvaluationReview({ evaluation, onClose, isCoord }) {
   const score = useMemo(() => (cl.data ? scoreChecklist(cl.data, answers) : null), [cl.data, answers]);
   const path = `evaluations/${evaluation.id}`;
 
+  async function printFilled() {
+    const [exam, station] = await Promise.all([db.get(`exams/${evaluation.examId}`).catch(() => null), db.get(`stations/${evaluation.stationId}`).catch(() => null)]);
+    printSheet({ exam, station: station || { title: evaluation.stationTitle }, student: { name: evaluation.studentName }, evaluator: { name: evaluation.evaluatorName }, checklist: cl.data, answers, comment });
+  }
   async function save() {
     setBusy(true);
     try {
@@ -47,7 +52,8 @@ export function EvaluationReview({ evaluation, onClose, isCoord }) {
       : html`<${Button} variant="danger" icon="trash-2" onClick=${remove}>Excluir<//><${Button} variant="ghost" icon="lock-open" onClick=${reopen}>Reabrir para o avaliador<//><${Button} variant="soft" icon="pencil" onClick=${() => setEditing(true)}>Corrigir marcações<//>`}`}>
     <div class="row" style=${{ marginBottom: '14px', gap: '14px' }}>
       <${Badge} tone="lav">${evaluation.stationTitle}<//>
-      <span class="muted small">Avaliador: ${evaluation.evaluatorName || '—'} · enviada em ${fmtDateTime(evaluation.submittedAt)}</span>
+      <span class="muted small">Avaliador: ${evaluation.evaluatorName || '—'}, enviada em ${fmtDateTime(evaluation.submittedAt)}</span>
+      ${cl.data && html`<${Button} variant="soft" size="sm" icon="printer" onClick=${printFilled}>Imprimir ficha<//>`}
       ${score && html`<strong class="num" style=${{ marginLeft: 'auto' }}>Nota ${fmtScore(score.score10)} <span class="muted small">(${fmtPts(score.points)}/${fmtPts(score.max)} pt)</span></strong>`}
     </div>
     ${cl.loading ? html`<${Loading} />` : cl.error ? html`<${ErrorState} error=${cl.error} />` : html`

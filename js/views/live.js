@@ -2,12 +2,13 @@
 import { html, useState, useEffect, useMemo, useRef } from '../lib/preact.js';
 import { db } from '../data/index.js';
 import {
-  Icon, Button, Badge, Avatar, Loading, ErrorState, Empty, Input, Textarea, Field, Check, PageHeader, SaveStatus,
+  Icon, Button, Badge, Avatar, Loading, ErrorState, Empty, Input, Textarea, Field, Check, Segmented, PageHeader, SaveStatus,
   useDoc, useCol, useAsync, useAutosave, useLocalState, confirmDialog, toast, Modal,
 } from '../lib/ui.js';
 import { ChecklistView } from '../components/checklist.js';
 import { StationTimer } from '../components/timer.js';
-import { present } from '../components/presenter.js';
+import { present, setPresenterContext } from '../components/presenter.js';
+import { SheetTable, printSheet } from '../components/sheet.js';
 import { scoreChecklist, maxPoints } from '../lib/scoring.js';
 import { evalLabel, typeMeta } from '../lib/media.js';
 import { fmtPts, fmtScore, norm, sortBy, fmtDate } from '../lib/util.js';
@@ -106,6 +107,7 @@ function Sheet({ station, exam, checklist, media, student, existing, preview, pr
   const [answers, setAnswers] = useState(existing?.answers || {});
   const [comment, setComment] = useState(existing?.comment || '');
   const [compact, setCompact] = useLocalState('osce:compact', false);
+  const [view, setView] = useLocalState('osce:view', 'cards');
   const [sheet, setSheet] = useState(false);
   const [missing, setMissing] = useState([]);
   const [result, setResult] = useState(null);
@@ -124,6 +126,9 @@ function Sheet({ station, exam, checklist, media, student, existing, preview, pr
     });
   };
   const auto = useAutosave(persist, 600);
+  // o discente avaliado aparece como solicitante nos laudos abertos durante a avaliação
+  useEffect(() => { setPresenterContext({ requester: student.name }); return () => setPresenterContext({}); }, [student.name]);
+  const print = () => printSheet({ exam, station, student: preview ? null : student, evaluator: profile, checklist, answers, comment, blank: false });
   // cria o rascunho ao abrir, para a cabine mostrar "em andamento"
   useEffect(() => { if (!preview && !existing) persist({ answers, comment }).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -187,12 +192,19 @@ function Sheet({ station, exam, checklist, media, student, existing, preview, pr
     <div class="row-between" style=${{ marginBottom: '14px' }}>
       <div class="row"><button class="btn btn-ghost btn-sm" onClick=${onExit}><${Icon} name="arrow-left" size=${16} />${preview ? 'Sair do teste' : 'Trocar discente'}</button>
         ${preview ? html`<${Badge} tone="butter" icon="flask-conical">Modo de teste — nada é salvo<//>` : html`<${SaveStatus} status=${auto.status} />`}</div>
-      <${Check} checked=${!compact} onChange=${(v) => setCompact(!v)}>Mostrar descrições dos níveis<//>
+      <div class="row">
+        ${view === 'cards' && html`<${Check} checked=${!compact} onChange=${(v) => setCompact(!v)}>Mostrar descrições dos níveis<//>`}
+        <${Segmented} label="Forma de exibir o checklist" size="sm" value=${view} onChange=${setView}
+          options=${[{ value: 'cards', label: 'Cartões', icon: 'layout-grid' }, { value: 'table', label: 'Ficha', icon: 'table-2' }]} />
+        <${Button} variant="soft" size="sm" icon="printer" onClick=${print}>Imprimir ficha<//>
+      </div>
     </div>
 
     <div class="live-grid">
       <div>
-        <${ChecklistView} checklist=${checklist} answers=${answers} onChange=${change} mediaById=${mediaById} onOpenMedia=${present} missingIds=${missing} compact=${compact} />
+        ${view === 'table'
+    ? html`<${SheetTable} checklist=${checklist} answers=${answers} onChange=${change} mediaById=${mediaById} onOpenMedia=${present} missingIds=${missing} />`
+    : html`<${ChecklistView} checklist=${checklist} answers=${answers} onChange=${change} mediaById=${mediaById} onOpenMedia=${present} missingIds=${missing} compact=${compact} />`}
         <div class="card" style=${{ marginTop: '18px' }}>
           <${Field} label="Observações sobre o desempenho (opcional)" hint=${preview ? '' : 'O discente vê este comentário quando a coordenação publicar os resultados.'}>
             <${Textarea} rows=${3} value=${comment} onInput=${(e) => changeComment(e.target.value)} /><//>

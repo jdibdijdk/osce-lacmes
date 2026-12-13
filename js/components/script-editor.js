@@ -41,7 +41,7 @@ function ScriptForm({ path, initial }) {
     ${s.categories.length === 0 && html`<div class="card"><${Empty} compact icon="messages-square" title="Nenhuma pergunta ainda" text="Organize as perguntas possíveis por assunto (história da doença, antecedentes, hábitos…)." /></div>`}
     ${s.categories.map((c, ci) => html`<section key=${c.id} class="qa-cat" aria-label=${`Assunto ${c.title || ci + 1}`}>
       <div class="row" style=${{ flexWrap: 'nowrap', marginBottom: '12px' }}>
-        <${Input} class="grow" value=${c.title} aria-label="Nome do assunto" placeholder="Assunto — ex.: Antecedentes" onInput=${(e) => edit((n) => { n.categories[ci].title = e.target.value; })} />
+        <${Input} class="grow" value=${c.title} aria-label="Nome do assunto" placeholder="Assunto" onInput=${(e) => edit((n) => { n.categories[ci].title = e.target.value; })} />
         <${IconButton} icon="arrow-up" label="Mover assunto para cima" disabled=${ci === 0} onClick=${() => edit((n) => move(n.categories, ci, -1))} />
         <${IconButton} icon="arrow-down" label="Mover assunto para baixo" disabled=${ci === s.categories.length - 1} onClick=${() => edit((n) => move(n.categories, ci, 1))} />
         <${IconButton} icon="trash-2" label="Excluir assunto" variant="danger" onClick=${() => edit((n) => { n.categories.splice(ci, 1); })} />

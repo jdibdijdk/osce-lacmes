@@ -1,6 +1,6 @@
 # OSCE · LACMES — gerenciador de provas OSCE
 
-Sistema web para montar e aplicar provas OSCE: **provas → cabines → caso, documentos (imagens, GIFs, áudios, vídeos, laudos laboratoriais simulados, monitor de sinais vitais), roteiro do modelo e checklist clicável com nota automática**, com quatro perfis de acesso.
+Sistema web para montar e aplicar provas OSCE: **provas → cabines → caso, documentos (imagens, GIFs, áudios, vídeos, laudos laboratoriais, monitor de sinais vitais), roteiro do modelo e checklist clicável com nota automática**, com quatro perfis de acesso.
 
 - **Sem build para publicar**: é um site estático (HTML + módulos ES + Preact). Basta servir a pasta.
 - **Firebase** como backend (Authentication, Firestore e Storage) — ou **modo demonstração**, que funciona sem nada configurado.
@@ -11,7 +11,7 @@ Sistema web para montar e aplicar provas OSCE: **provas → cabines → caso, do
 | Perfil | O que vê e faz |
 |---|---|
 | **Coordenador** | Cria e altera tudo: provas, cabines, checklists, documentos, roteiros, resoluções, pessoas; acompanha as avaliações, vê estatísticas e **publica os resultados**. Pode testar qualquer cabine como avaliador ou modelo (nada é salvo). |
-| **Avaliador** | Só vê as **cabines em que foi designado**. Escolhe o discente, marca o checklist na hora (subitens clicáveis e nível adequado / parcial / inadequado), usa o cronômetro e **apresenta documentos em tela cheia — um por vez, sem mostrar os nomes dos outros**. Ao enviar, a avaliação vai para o banco e a tela oferece o próximo discente. |
+| **Avaliador** | Só vê as **cabines em que foi designado**. Escolhe o discente, marca o checklist na hora — em **cartões** ou na **ficha em tabela** (os três níveis lado a lado, como na ficha de papel), subitens clicáveis e nível adequado / parcial / inadequado —, pode **imprimir a ficha**, usa o cronômetro e **apresenta documentos em tela cheia — um por vez, sem mostrar os nomes dos outros**. Ao enviar, a avaliação vai para o banco e a tela oferece o próximo discente. |
 | **Modelo** | Só vê o **roteiro da sua cabine**: personagem, como atuar e as perguntas possíveis com as respostas. |
 | **Discente** | Só depois que a coordenação publicar: nota final, nota de cada cabine, estatísticas da turma (média, distribuição, posição), **checklist completo** com o que marcou, **resolução do caso em texto e vídeo** e o vídeo de como fazer. |
 
@@ -91,7 +91,7 @@ A partir daí, as contas de avaliadores, modelos e outros coordenadores são cri
 2. **Cabines → Nova cabine**. Dentro de cada cabine:
    - **Caso e equipe** — texto do caso, instruções, e quem avalia / quem é o modelo (cada pessoa só enxerga a cabine em que foi designada).
    - **Checklist** — objetivos com itens; cada item tem **subitens clicáveis**, pontos e descrição para *adequado / parcialmente / inadequado* (regra automática por quantidade de subitens marcados, se quiser). *Banners* como “SE SOLICITAR O ECG ⇒ ENTREGAR O ANEXO 01” abrem o documento com um clique.
-   - **Documentos** — imagem/GIF, áudio, vídeo, PDF, **exame laboratorial simulado** (monte a tabela; os ↑/↓ saem sozinhos comparando com a referência), **monitor de sinais vitais** e texto. Cada documento tem *nome do documento*, *nome do exame*, a escolha do que o avaliador vê (**só o nome do exame** ou **o nome do documento**), o **gatilho** (“se solicitar…”) e, para áudio/vídeo, a **delimitação do trecho** (início, fim e repetição).
+   - **Documentos** — imagem/GIF, áudio, vídeo, PDF, **exame laboratorial** (apresentado como laudo: monte a tabela e os ↑/↓ saem sozinhos comparando com a referência; o **solicitante** é o nome do discente que está sendo avaliado e a **data e hora da solicitação** são as do momento em que o avaliador abre o exame), **monitor de sinais vitais** (somente os parâmetros: FC, PA, SpO₂, FR, temperatura e glicemia) e texto. Cada documento tem *nome do documento*, *nome do exame*, a escolha do que o avaliador vê (**só o nome do exame** ou **o nome do documento**), o **gatilho** (“se solicitar…”) e, para áudio/vídeo, a **delimitação do trecho** (início, fim e repetição).
    - **Roteiro do modelo** — personagem, como atuar e perguntas/respostas por tópico.
    - **Resolução** — texto do professor, vídeo da resolução e vídeo de “como fazer” (arquivo ou link do YouTube/Vimeo).
 3. **Participantes**: adicione os discentes da prova.
@@ -99,7 +99,20 @@ A partir daí, as contas de avaliadores, modelos e outros coordenadores são cri
 5. No dia, cada avaliador abre **Minhas cabines → Abrir cabine**, escolhe o discente e avalia. O rascunho é salvo sozinho; **Enviar avaliação** trava a ficha (só você reabre).
 6. Ao terminar, mude para **Encerrada** (as regras passam a bloquear novas avaliações) e vá em **Resultados → Publicar**. Antes disso nenhum discente vê nada. “Atualizar publicação” reprocessa depois de qualquer correção.
 
+**Ficha impressa**: o botão **Imprimir ficha** gera a ficha em A4 paisagem, com os três níveis lado a lado. O avaliador a imprime já preenchida durante a avaliação; a coordenação imprime a ficha preenchida pela tela de resultados (revisão da avaliação) e a **ficha em branco** no editor do checklist da cabine.
+
 **Nota**: pontos obtidos ÷ pontos possíveis × 10 em cada cabine; a nota final é a média ponderada pelo peso das cabines.
+
+## Do modo demonstração para o real
+
+O sistema **só sai da demonstração quando há um `firebaseConfig`**; enquanto ele for `null` (ou o endereço tiver `?demo`), tudo roda com dados fictícios guardados no navegador.
+
+1. Siga **Colocar no ar com Firebase** (passos 1 a 3): projeto, Authentication por e-mail/senha, Firestore, Storage e publicação das regras.
+2. Cole o `firebaseConfig` em `js/firebase-config.js` — ou, no arquivo único `osce-lacmes.html`, troque `window.OSCE_FIREBASE_CONFIG = null;` pelo objeto — e hospede em https.
+3. Crie o primeiro coordenador (passo 4) e, depois, avaliadores, modelos e discentes em **Pessoas**.
+4. Cadastre as provas de verdade. Os dados da demonstração **não são copiados** para o Firebase: eles ficam só no navegador onde foram criados. Para usar o modo demonstração como ponto de partida, entre com a conta de coordenação e use **Conta → Começar do zero**.
+
+Os documentos apresentados (laudo, monitor etc.) não trazem a palavra “simulado” nem “fictício”: aparecem como documentos reais para o discente na cabine.
 
 ## Modelo de dados
 

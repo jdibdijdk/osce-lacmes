@@ -22,7 +22,7 @@ file-audio file-video file-image file-spreadsheet hourglass bell sparkles notebo
 siren syringe pill thermometer droplets wind brain circle-help book-open lightbulb rocket circle-play
 zoom-in zoom-out repeat drama id-card scan-line file-down file-up table-2 maximize-2 minimize-2 undo-2
 trash arrow-up-down corner-down-right list-plus square-plus text-cursor-input type quote lasso-select
-shuffle hand eraser a-large-small languages palette
+shuffle hand eraser a-large-small languages palette printer
 `.trim().split(/\s+/);
 
 const out = {};

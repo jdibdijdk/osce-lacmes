@@ -2,6 +2,7 @@
 import { html, useState, useMemo } from '../lib/preact.js';
 import { db } from '../data/index.js';
 import { Icon, IconButton, Button, Badge, Field, Input, Textarea, Switch, Loading, ErrorState, SaveStatus, Empty, useAsync, useAutosave, confirmDialog } from '../lib/ui.js';
+import { printSheet } from './sheet.js';
 import { layout, LEVEL_META, maxPoints, itemRows } from '../lib/scoring.js';
 import { evalLabel, typeMeta } from '../lib/media.js';
 import { stationSummaryPatch, emptyChecklist } from '../lib/exams.js';
@@ -31,6 +32,7 @@ function Editor({ station, media, initial, path }) {
 
   const edit = (fn) => { const next = structuredClone(cl); fn(next); setCl(next); auto.save(next); };
   const total = itemRows(cl).length;
+  const printBlank = async () => printSheet({ exam: await db.get(`exams/${station.examId}`).catch(() => null), station, checklist: cl, blank: true });
 
   const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 
@@ -48,13 +50,14 @@ function Editor({ station, media, initial, path }) {
     <div class="row-between" style=${{ marginBottom: '16px' }}>
       <div class="row"><${Badge} tone="lav" icon="list-checks">${total} ${total === 1 ? 'item' : 'itens'}<//><${Badge} tone="mint" icon="target">${fmtPts(maxPoints(cl))} pontos<//>
         <span class="muted small">Nota da cabine = pontos obtidos ÷ pontos possíveis × 10</span></div>
-      <${SaveStatus} status=${auto.status} />
+      <div class="row"><${Button} variant="soft" size="sm" icon="printer" disabled=${!total} onClick=${printBlank}>Imprimir ficha em branco<//>
+        <${SaveStatus} status=${auto.status} /></div>
     </div>
 
     ${cl.objectives.map((o, oi) => html`<section key=${o.id} class="ed-obj" aria-label=${`Ação esperada ${oi + 1}`}>
       <div class="ed-obj-head">
         <span class="ed-obj-num">${oi + 1}</span>
-        <${Input} class="grow" placeholder="Ação esperada — ex.: REALIZAR O ATENDIMENTO." value=${o.title} aria-label=${`Título da ação esperada ${oi + 1}`} onInput=${(e) => edit((c) => { c.objectives[oi].title = e.target.value; })} />
+        <${Input} class="grow" placeholder="Ação esperada" value=${o.title} aria-label=${`Título da ação esperada ${oi + 1}`} onInput=${(e) => edit((c) => { c.objectives[oi].title = e.target.value; })} />
         <${IconButton} icon="arrow-up" label="Mover ação para cima" disabled=${oi === 0} onClick=${() => edit((c) => move(c.objectives, oi, -1))} />
         <${IconButton} icon="arrow-down" label="Mover ação para baixo" disabled=${oi === cl.objectives.length - 1} onClick=${() => edit((c) => move(c.objectives, oi, 1))} />
         <${IconButton} icon="trash-2" label="Excluir ação esperada" variant="danger" onClick=${() => removeObjective(oi)} />

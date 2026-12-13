@@ -6,18 +6,22 @@ import { labFlag, labRef } from '../lib/lab.js';
 import { fmtMMSS } from '../lib/util.js';
 
 let current = null;
+let context = {};
 const subs = new Set();
-export function present(media) { current = media; subs.forEach((f) => f()); }
+/** Quem está sendo avaliado agora: aparece como solicitante nos laudos. */
+export function setPresenterContext(ctx) { context = ctx || {}; }
+/** Abre UM documento em tela cheia; guarda o horário em que foi solicitado. */
+export function present(media) { current = { media, requestedAt: Date.now(), requester: context.requester }; subs.forEach((f) => f()); }
 export function closePresenter() { current = null; subs.forEach((f) => f()); }
 
 export function PresenterHost() {
   const [, tick] = useState(0);
   useEffect(() => { const f = () => tick((x) => x + 1); subs.add(f); return () => subs.delete(f); }, []);
   if (!current) return null;
-  return html`<${Presenter} media=${current} />`;
+  return html`<${Presenter} item=${current} />`;
 }
 
-function Presenter({ media }) {
+function Presenter({ item }) {
   const ref = useRef();
   const [idle, setIdle] = useState(false);
 
@@ -49,18 +53,18 @@ function Presenter({ media }) {
 
   return html`<div class=${`presenter${idle ? ' is-idle' : ''}`} ref=${ref} role="dialog" aria-modal="true" aria-label="Documento em tela cheia">
     <button class="presenter-close" aria-label="Fechar documento" onClick=${closePresenter}><${Icon} name="x" size=${24} /></button>
-    <div class="presenter-stage"><${MediaView} media=${media} /></div>
+    <div class="presenter-stage"><${MediaView} media=${item.media} ctx=${item} /></div>
   </div>`;
 }
 
 /** Renderiza qualquer tipo de documento (também usado em pré-visualizações). */
-export function MediaView({ media }) {
+export function MediaView({ media, ctx }) {
   switch (media.type) {
     case 'image': return html`<${ImageViewer} media=${media} />`;
     case 'audio': return html`<${AudioPlayer} media=${media} />`;
     case 'video': return html`<${VideoViewer} media=${media} />`;
     case 'pdf': return html`<${PdfViewer} media=${media} />`;
-    case 'lab': return html`<${LabReport} lab=${media.lab || { rows: [] }} />`;
+    case 'lab': return html`<${LabReport} lab=${media.lab || { rows: [] }} ctx=${ctx} />`;
     case 'vitals': return html`<${VitalsMonitor} v=${media.vitals || {}} />`;
     case 'text': return html`<${TextSheet} t=${media.text || {}} />`;
     default: return html`<p>Tipo de documento desconhecido.</p>`;
@@ -130,21 +134,31 @@ function AudioPlayer({ media }) {
   </div>`;
 }
 
-// ── exame laboratorial simulado ──────────────────────────────────────────────
-export function LabReport({ lab }) {
+// ── exame laboratorial (laudo) ───────────────────────────────────────────────
+const two = (n) => String(n).padStart(2, '0');
+
+export function LabReport({ lab, ctx }) {
   const rows = (lab.rows || []).filter((r) => r.name?.trim() || r.value);
   const p = lab.patient || {};
+  const d = new Date(ctx?.requestedAt || Date.now());
+  const date = d.toLocaleDateString('pt-BR');
+  const time = `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const order = `${String(d.getFullYear()).slice(2)}${two(d.getMonth() + 1)}${two(d.getDate())}${two(d.getHours())}${two(d.getMinutes())}`;
+  const requester = ctx?.requester || 'Nome do discente';
+  const idSex = [p.age, p.sex].filter(Boolean).join(' / ');
+  const cell = (label, value) => value ? html`<div><dt>${label}</dt><dd>${value}</dd></div>` : null;
   return html`<article class="lab-paper" aria-label=${lab.title || 'Exame laboratorial'}>
-    <div class="lab-top">
-      <div><div class="lab-brand"><${Icon} name="flask-conical" size=${22} />Laboratório de Análises Clínicas</div><div style=${{ fontSize: '.78rem', color: '#6b6365', marginTop: '2px' }}>Laudo simulado — uso educacional</div></div>
-      <div style=${{ textAlign: 'right' }}><h1>${lab.title || 'Exame'}</h1>${lab.material && html`<div style=${{ fontSize: '.84rem', color: '#564f51' }}>Material: ${lab.material}</div>`}</div>
-    </div>
-    <div class="lab-pt">
-      ${p.name && html`<div>Paciente: <b>${p.name}</b></div>`}
-      ${(p.age || p.sex) && html`<div>Idade/Sexo: <b>${[p.age, p.sex].filter(Boolean).join(' · ')}</b></div>`}
-      ${lab.collected && html`<div>Coleta: <b>${lab.collected}</b></div>`}
-      ${lab.requester && html`<div>Solicitante: <b>${lab.requester}</b></div>`}
-    </div>
+    <header class="lab-top">
+      <div class="lab-brand"><span class="lab-logo"><${Icon} name="flask-conical" size=${22} /></span>
+        <div><b>${lab.lab || 'Laboratório de Análises Clínicas'}</b><small>Laudo de exame</small></div></div>
+      <div class="lab-order"><span>Pedido</span><b>${order}</b></div>
+    </header>
+    <dl class="lab-id">
+      ${cell('Paciente', p.name)}${cell('Idade / Sexo', idSex)}
+      ${cell('Solicitante', requester)}${cell('Data e hora da solicitação', `${date} às ${time}`)}
+      ${cell('Material', lab.material)}${cell('Coleta', lab.collected)}
+    </dl>
+    <h1 class="lab-title">${lab.title || 'Exame'}</h1>
     <table class="lab-table">
       <thead><tr><th>Exame</th><th>Resultado</th><th>Unidade</th><th>Valores de referência</th></tr></thead>
       <tbody>${rows.map((r) => { const f = labFlag(r); return html`<tr key=${r.id} class=${f ? `is-${f}` : ''}>
@@ -152,43 +166,25 @@ export function LabReport({ lab }) {
         <td class="v">${r.value}${f && html`<span class="lab-flag" aria-label=${{ H: 'acima do valor de referência', L: 'abaixo do valor de referência', A: 'alterado' }[f]}>${{ H: '↑', L: '↓', A: '!' }[f]}</span>`}</td>
         <td>${r.unit}</td><td class="r">${labRef(r)}</td></tr>`; })}</tbody>
     </table>
-    ${lab.notes && html`<p style=${{ marginTop: '14px', fontSize: '.9rem' }}><b>Observações:</b> ${lab.notes}</p>`}
-    <div class="lab-foot"><span>Documento fictício para fins didáticos — OSCE</span><span>↑ acima · ↓ abaixo do valor de referência</span></div>
+    ${lab.notes && html`<p class="lab-notes"><b>Observações:</b> ${lab.notes}</p>`}
+    <footer class="lab-foot">
+      <span>${lab.responsible ? `Responsável técnico: ${lab.responsible}` : ''}</span>
+      <span>↑ acima · ↓ abaixo do valor de referência</span>
+    </footer>
   </article>`;
 }
 
-// ── monitor de sinais vitais ─────────────────────────────────────────────────
-function wavePath(hr, wide) {
-  const beats = Math.max(1, Math.round(((Number(hr) || 70) / 60) * 2.4));
-  const w = 600; const step = w / beats; const base = 62;
-  let d = `M0 ${base}`;
-  for (let i = 0; i < beats; i += 1) {
-    const x = i * step;
-    if (wide) {
-      const q = step * 0.5;
-      d += ` C${x + q * 0.25} ${base - 78}, ${x + q * 0.75} ${base - 78}, ${x + q} ${base} C${x + q * 1.2} ${base + 34}, ${x + q * 1.7} ${base + 34}, ${x + step} ${base}`;
-    } else {
-      d += ` L${x + step * 0.1} ${base} q${step * 0.05} -10 ${step * 0.1} 0 L${x + step * 0.32} ${base} l${step * 0.02} 8 l${step * 0.03} -62 l${step * 0.03} 78 l${step * 0.02} -24 L${x + step * 0.5} ${base} q${step * 0.1} -20 ${step * 0.2} 0 L${x + step} ${base}`;
-    }
-  }
-  return d;
-}
-
+// ── monitor de sinais vitais (só os parâmetros, sem traçado) ─────────────────
 export function VitalsMonitor({ v }) {
-  const wide = /tv|ventric|qrs largo|fibrila/i.test(v.rhythm || '');
-  const path = wavePath(v.fc, wide);
-  return html`<div class="monitor" role="group" aria-label="Monitor multiparamétrico">
-    ${v.wave !== false && html`<div class="monitor-wave" aria-hidden="true"><svg viewBox="0 0 1200 110" preserveAspectRatio="none">
-      <g fill="none" stroke="#ff6573" stroke-width="2.4" stroke-linejoin="round"><path d=${path} /><path d=${path} transform="translate(600 0)" /></g></svg></div>`}
+  return html`<div class="monitor" role="group" aria-label="Sinais vitais">
     <div class="monitor-grid">
       <div class="vital v-hr"><small>FC</small><b>${v.fc || '—'}</b><span>bpm</span></div>
       <div class="vital v-bp"><small>PA</small><b>${v.pas && v.pad ? `${v.pas}/${v.pad}` : '—'}</b><span>mmHg</span></div>
       <div class="vital v-spo2"><small>SpO₂</small><b>${v.spo2 || '—'}</b><span>%</span></div>
       <div class="vital v-rr"><small>FR</small><b>${v.fr || '—'}</b><span>irpm</span></div>
-      <div class="vital v-t"><small>Temp.</small><b>${v.temp || '—'}</b><span>°C</span></div>
-      ${v.glic ? html`<div class="vital v-glu"><small>Glicemia</small><b>${v.glic}</b><span>mg/dL</span></div>` : html`<div class="vital" aria-hidden="true"></div>`}
+      <div class="vital v-t"><small>Temperatura</small><b>${v.temp || '—'}</b><span>°C</span></div>
+      ${v.glic ? html`<div class="vital v-glu"><small>Glicemia</small><b>${v.glic}</b><span>mg/dL</span></div>` : null}
     </div>
-    ${v.rhythm && html`<div class="monitor-foot"><span>Ritmo: ${v.rhythm}</span><span>Monitor simulado</span></div>`}
   </div>`;
 }
 
