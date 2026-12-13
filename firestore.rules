@@ -67,6 +67,15 @@ service cloud.firestore {
         allow write: if isCoord();
       }
 
+      // Arquivos grandes guardados no Firestore (sem Storage): pedaços em base64 de ~920 KB cada.
+      match /files/{fid}/parts/{pid} {
+        allow read: if isCoord() || isEvaluatorOf(sid);
+        allow write: if isCoord()
+          && request.resource.data.keys().hasOnly(['i', 'd'])
+          && request.resource.data.d is string && request.resource.data.d.size() <= 950000;
+        allow delete: if isCoord();
+      }
+
       // Conteúdo restrito: cada papel lê só o que precisa.
       match /private/{doc} {
         allow read: if isCoord()

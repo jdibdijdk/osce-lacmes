@@ -3,7 +3,7 @@
 Sistema web para montar e aplicar provas OSCE: **provas → cabines → caso, documentos (imagens, GIFs, áudios, vídeos, laudos laboratoriais, monitor de sinais vitais), roteiro do modelo e checklist clicável com nota automática**, com quatro perfis de acesso.
 
 - **Sem build para publicar**: é um site estático (HTML + módulos ES + Preact). Basta servir a pasta.
-- **Firebase** como backend (Authentication, Firestore e Storage) — ou **modo demonstração**, que funciona sem nada configurado.
+- **Firebase** como backend (**Authentication e Firestore** — o Storage é opcional e não é necessário) — ou **modo demonstração**, que funciona sem nada configurado.
 - Fonte **Poppins**, visual sóbrio em vermelho e branco, tema **claro e escuro**, ícones por aba, layout compacto e responsivo (computador, tablet e celular).
 
 ## Perfis
@@ -61,7 +61,7 @@ export const firebaseConfig = {
 | **Authentication** | Clique em **Começar** (sem isso o login falha com `CONFIGURATION_NOT_FOUND`) → **Método de login** → ative **E-mail/senha**. |
 | **Authentication → Configurações → Domínios autorizados** | Se o site ficar fora de `*.web.app`/`*.firebaseapp.com` (por exemplo no GitHub Pages, `seu-usuario.github.io`), adicione o domínio. Sem isso o login dá “domínio não autorizado”. |
 | **Firestore Database** | **Criar banco de dados** (modo de produção; região `southamerica-east1` é a de São Paulo). |
-| **Storage** | **Começar** (guarda imagens, áudios, vídeos e PDFs enviados). Dependendo do plano, o Firebase pode exigir o plano Blaze (pago por uso, com cota gratuita). Sem Storage o sistema continua funcionando: **imagens e áudios/vídeos curtos (até ~650 KB, imagens são reduzidas sozinhas) são guardados direto no Firestore** e o aviso “O Firebase Storage não está ativado” aparece ao enviar; arquivos maiores e PDFs precisam do Storage. Vídeos de resolução podem ser links do YouTube/Vimeo. |
+| **Storage** | **Não precisa ativar.** Imagens (reduzidas sozinhas), áudios, vídeos curtos e PDFs de até **8 MB** ficam no próprio Firestore: os pequenos (até ~650 KB) dentro do documento, os maiores divididos em partes. Vídeos de resolução do caso vão por link do YouTube/Vimeo. Se um dia ativar o Storage (pode exigir o plano Blaze), publique `storage.rules` e troque `useStorage` para `true` em `js/firebase-config.js`. |
 
 ### 3. Publicar regras e site
 
@@ -69,12 +69,12 @@ export const firebaseConfig = {
 npm install -g firebase-tools
 firebase login
 firebase use --add            # escolha o projeto
-firebase deploy               # regras do Firestore + Storage + hospedagem
+firebase deploy --only firestore:rules,firestore:indexes,hosting   # regras do Firestore + site
 ```
 
 - Sem instalar nada: no console, **Firestore Database → Regras**, cole o conteúdo de [`firestore.rules`](firestore.rules) e clique em **Publicar** (o banco novo vem bloqueado para todos, e o site só funciona depois disso). O mesmo vale para [`storage.rules`](storage.rules) em **Storage → Regras**.
-- `firebase deploy --only firestore:rules,storage` publica **só as regras** (se hospedar o site em outro lugar, como GitHub Pages ou o servidor da faculdade).
-- Na primeira publicação das regras do Storage o CLI pergunta se pode conceder a função **“Firebase Rules Firestore Service Agent”** ao projeto. **Responda sim**: é isso que permite ao Storage consultar o papel da pessoa no Firestore (somente o coordenador envia arquivos).
+- `firebase deploy --only firestore:rules,firestore:indexes` publica **só as regras** (se hospedar o site em outro lugar, como GitHub Pages ou o servidor da faculdade).
+- Só se ativar o Storage: inclua `storage` no `--only`; na primeira vez o CLI pergunta se pode conceder a função **“Firebase Rules Firestore Service Agent”** — responda sim.
 
 ### 4. Criar o primeiro coordenador
 
@@ -108,7 +108,7 @@ A partir daí, as contas de avaliadores, modelos e outros coordenadores são cri
 
 O sistema **só sai da demonstração quando há um `firebaseConfig`**; enquanto ele for `null` (ou o endereço tiver `?demo`), tudo roda com dados fictícios guardados no navegador.
 
-1. Siga **Colocar no ar com Firebase** (passos 1 a 3): projeto, Authentication por e-mail/senha, Firestore, Storage e publicação das regras.
+1. Siga **Colocar no ar com Firebase** (passos 1 a 3): projeto, Authentication por e-mail/senha, Firestore e publicação das regras.
 2. Cole o `firebaseConfig` em `js/firebase-config.js` — ou, no arquivo único `osce-lacmes.html`, troque `window.OSCE_FIREBASE_CONFIG = null;` pelo objeto — e hospede em https.
 3. Crie o primeiro coordenador (passo 4) e, depois, avaliadores, modelos e discentes em **Pessoas**.
 4. Cadastre as provas de verdade. Os dados da demonstração **não são copiados** para o Firebase: eles ficam só no navegador onde foram criados. Para usar o modo demonstração como ponto de partida, entre com a conta de coordenação e use **Conta → Começar do zero**.
@@ -120,7 +120,8 @@ Os documentos apresentados (laudo, monitor etc.) não trazem a palavra “simula
 | Sintoma | Causa e solução |
 |---|---|
 | Só aparece **“Carregando…”** (ou uma tela “Não foi possível abrir o sistema”) | Um arquivo `.js` está com erro. O mais comum é colar o trecho do console do Firebase inteiro em `js/firebase-config.js`: ali só pode haver `export const firebaseConfig = { … };` — sem `import { initializeApp } …`, sem `initializeApp(…)` e sem um segundo `const`. Abra o console do navegador (F12) para ver a linha do erro. |
-| Envio de arquivo: `storage/unknown` | O bucket do Storage não existe (Storage nunca foi ativado). Ative em **Storage → Começar** (pode exigir o plano Blaze) e publique `storage.rules`. Enquanto isso, imagens e áudios pequenos já são aceitos (veja o passo 2). |
+| Envio de arquivo: “Arquivo muito grande” | Sem Storage o limite é 8 MB por arquivo (fotos grandes são reduzidas sozinhas). Comprima o áudio/vídeo/PDF; para vídeos longos use um link do YouTube/Vimeo. |
+| Envio de arquivo: `storage/unknown` | Só acontece com `useStorage = true` e o Storage não ativado; o site então guarda o arquivo no Firestore do mesmo jeito. Para parar de tentar o Storage, deixe `useStorage = false`. |
 | Login: `CONFIGURATION_NOT_FOUND` | Em **Authentication**, clique em **Começar** e ative **E-mail/senha**. |
 | Login: domínio não autorizado | Adicione o endereço do site em **Authentication → Configurações → Domínios autorizados**. |
 | “Missing or insufficient permissions” depois do login | As regras ainda não foram publicadas (veja o passo 3). |
@@ -133,10 +134,11 @@ users/{uid}                      nome, e-mail, papel, ativo, matrícula
 exams/{id}                       título, tema, data, local, situação, studentIds[], publicada…
 stations/{id}                    examId, ordem, título, caso, evaluatorIds[], modelIds[]…
   ├─ media/{id}                  documentos apresentáveis (arquivo, rótulo, gatilho, trecho, laudo…)
+  ├─ files/{id}/parts/{n}        partes (base64) dos arquivos de mais de ~650 KB
   └─ private/checklist|script|feedback
 evaluations/{stationId_studentId}   respostas do checklist, comentário, pontos, status draft|submitted
 results/{examId_studentId}          cópia pronta que o discente lê (nota, estatísticas, checklist, resolução)
-Storage: osce/{provaId}/{cabineId}/arquivo
+(Storage, opcional: osce/{provaId}/{cabineId}/arquivo)
 ```
 
 Os **resultados são uma cópia gerada pela coordenação** ao publicar. Assim o discente lê um único documento próprio e as regras impedem que ele (ou qualquer outra pessoa) alcance fichas de colegas, checklists, roteiros ou resoluções antes da hora.
@@ -154,11 +156,12 @@ Os **resultados são uma cópia gerada pela coordenação** ao publicar. Assim o
 | Resolução (`private/feedback`) | tudo | — | — | via `results`, depois de publicado |
 | Avaliações | tudo | cria/edita rascunho da sua cabine; **depois de enviada, só leitura** | — | — |
 | Resultados | tudo | — | — | só o próprio |
-| Arquivos (Storage) | envia/apaga | lê | lê | lê |
+| Arquivos (`files/*/parts`, no Firestore) | envia/apaga | só da sua cabine | — | — |
+| Arquivos no Storage (opcional) | envia/apaga | lê | lê | lê |
 
-Detalhes e comentários em [`firestore.rules`](firestore.rules) e [`storage.rules`](storage.rules). As regras são testadas (`npm run test:rules`, 28 casos, incluindo tentativas de acesso indevido).
+Detalhes e comentários em [`firestore.rules`](firestore.rules) e [`storage.rules`](storage.rules). As regras são testadas (`npm run test:rules`, 29 casos, incluindo tentativas de acesso indevido).
 
-Limites conhecidos: avaliadores conseguem listar nome, e-mail e matrícula dos **discentes** (precisam escolher quem avaliar) e leem arquivos do Storage por URL autenticada; o conteúdo restrito (checklist, roteiro, resolução) está protegido no Firestore. Para um sigilo maior nos arquivos, use caminhos por cabine e custom claims — não é necessário para o uso típico em sala.
+Limites conhecidos: avaliadores conseguem listar nome, e-mail e matrícula dos **discentes** (precisam escolher quem avaliar) e, se o Storage for usado, leem arquivos por URL autenticada; o conteúdo restrito (checklist, roteiro, resolução) está protegido no Firestore. Para um sigilo maior nos arquivos, use caminhos por cabine e custom claims — não é necessário para o uso típico em sala.
 
 ## Desenvolvimento
 
@@ -166,7 +169,7 @@ Limites conhecidos: avaliadores conseguem listar nome, e-mail e matrícula dos *
 npm install                  # só necessário para (re)gerar vendor/ e rodar testes
 npm run build                # regenera vendor/firebase.js, vendor/preact-htm.js, fontes e js/lib/icons.js
 npm run build:single         # regenera o osce-lacmes.html (arquivo único)
-npm run emulators            # Auth + Firestore + Storage locais (precisa de Java)
+npm run emulators            # Auth + Firestore (+ Storage) locais (precisa de Java)
 npm run seed:emulator        # popula o emulador com os dados de demonstração
 npm run serve                # em outro terminal; abra http://localhost:5173/?emulator
 npm run test:rules           # testa as regras do Firestore e do Storage

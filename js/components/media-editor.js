@@ -125,7 +125,8 @@ function MediaForm({ station, media, type: newType, count, onClose }) {
     const t = typeFromFile(file);
     if (!t) return toast('Tipo de arquivo não suportado. Use imagem, GIF, áudio, vídeo ou PDF.', { tone: 'warn' });
     if (d.type && d.type !== t && !isNew) return toast(`Este documento é ${MEDIA_TYPES[d.type].label.toLowerCase()}. Escolha um arquivo do mesmo tipo ou crie outro documento.`, { tone: 'warn' });
-    if (file.size > MAX_UPLOAD) return toast(`Arquivo muito grande (${fmtBytes(file.size)}). O limite é ${fmtBytes(MAX_UPLOAD)}.`, { tone: 'warn' });
+    const limit = db.files.maxSize || MAX_UPLOAD; // fotos grandes são reduzidas antes de conferir o limite
+    if (file.size > limit && !(db.files.viaFirestore && t === 'image')) return toast(`Arquivo muito grande (${fmtBytes(file.size)}). O limite é ${fmtBytes(limit)}.`, { tone: 'warn' });
     setUpload({ busy: true, progress: 0 });
     try {
       const safe = file.name.normalize('NFD').replace(/[^\w.-]+/g, '_').slice(-60);
@@ -133,7 +134,6 @@ function MediaForm({ station, media, type: newType, count, onClose }) {
       const ref = await db.files.upload(path, file, (p) => setUpload({ busy: true, progress: p }));
       if (uploaded.current) db.files.remove(uploaded.current.path);
       uploaded.current = ref;
-      if (ref.inline) toast('O Firebase Storage não está ativado: o arquivo foi guardado direto no banco (imagens são reduzidas). Para arquivos maiores, ative o Storage.', { tone: 'warn', duration: 7000 });
       set({ type: t, file: ref, name: d.name || file.name.replace(/\.[^.]+$/, ''), examName: d.examName || '' });
       setErrors((e) => ({ ...e, file: undefined }));
     } catch (e) { toast(await errMsg(e), { tone: 'bad' }); }
@@ -181,7 +181,7 @@ function MediaForm({ station, media, type: newType, count, onClose }) {
         <span class="field-label">Arquivo</span>
         ${d.file && html`<div class="eval-label"><${Icon} name=${meta?.icon || 'file-text'} size=${16} /><span class="grow truncate">${d.file.name}</span><span class="muted">${fmtBytes(d.file.size)}</span></div>`}
         <${FileDrop} accept="image/*,audio/*,video/*,application/pdf" busy=${upload.busy} progress=${upload.progress} onFile=${onFile}
-          hint=${`Imagens (JPG, PNG, WebP, GIF), áudio (MP3, WAV), vídeo (MP4, WebM) ou PDF · até ${fmtBytes(MAX_UPLOAD)}`} />
+          hint=${db.files.viaFirestore ? `Imagens (reduzidas sozinhas), áudio (MP3, WAV), vídeo curto (MP4, WebM) ou PDF · até ${fmtBytes(db.files.maxSize)}` : `Imagens (JPG, PNG, WebP, GIF), áudio (MP3, WAV), vídeo (MP4, WebM) ou PDF · até ${fmtBytes(MAX_UPLOAD)}`} />
         ${errors.file && html`<span class="field-error"><${Icon} name="circle-alert" size=${14} />${errors.file}</span>`}
       </div>`}
 

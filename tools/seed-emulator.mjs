@@ -18,7 +18,7 @@ for (const acc of Object.values(accounts)) {
     body: JSON.stringify({ email: acc.email, password: acc.password || DEMO_PASSWORD, displayName: acc.name, localId: acc.uid }),
   });
   if (res.ok) n += 1;
-  else if (!(await res.text()).includes('EMAIL_EXISTS')) throw new Error(`Falha ao criar ${acc.email}`);
+  else if (!/EMAIL_EXISTS|DUPLICATE_LOCAL_ID/.test(await res.text())) throw new Error(`Falha ao criar ${acc.email}`);
 }
 console.log(`Auth: ${n} contas criadas`);
 

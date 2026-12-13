@@ -29,3 +29,7 @@ export const firebaseConfig = {
   messagingSenderId: '66563407061',
   appId: '1:66563407061:web:57697cdb5183a3da4cf65c',
 };
+
+// Arquivos (imagens, áudios, vídeos curtos e PDFs de até 8 MB) são guardados no próprio Firestore.
+// Deixe `false` se você não ativou o Firebase Storage. Se ativar, publique storage.rules e troque para `true`.
+export const useStorage = false;

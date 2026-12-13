@@ -16,7 +16,7 @@ const configShim = {
   setup(b) {
     b.onResolve({ filter: /firebase-config\.js$/ }, () => ({ path: 'config-shim', namespace: 'shim' }));
     b.onLoad({ filter: /.*/, namespace: 'shim' }, () => ({
-      contents: 'export const firebaseConfig = globalThis.OSCE_FIREBASE_CONFIG || null;', loader: 'js',
+      contents: 'export const firebaseConfig = globalThis.OSCE_FIREBASE_CONFIG || null; export const useStorage = globalThis.OSCE_USE_STORAGE === true;', loader: 'js',
     }));
   },
 };

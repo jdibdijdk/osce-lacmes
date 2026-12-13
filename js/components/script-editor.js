@@ -93,7 +93,9 @@ function FeedbackForm({ station, path, initial }) {
 }
 
 function VideoField({ station, kind, title, hint, value, onChange }) {
-  const [mode, setMode] = useState(value?.path ? 'file' : 'link');
+  // Sem Firebase Storage os arquivos ficam em partes do Firestore que o discente não pode ler; então o vídeo vai por link.
+  const linkOnly = !!db.files.viaFirestore;
+  const [mode, setMode] = useState(!linkOnly && value?.path ? 'file' : 'link');
   const [up, setUp] = useState({ busy: false, progress: 0 });
   async function onFile(file) {
     if (!file.type.startsWith('video/')) return toast('Escolha um arquivo de vídeo (MP4 ou WebM).', { tone: 'warn' });
@@ -109,7 +111,7 @@ function VideoField({ station, kind, title, hint, value, onChange }) {
   }
   const clear = () => { if (value?.path) db.files.remove(value.path); onChange(null); };
   return html`<div class="card stack-sm"><h3>${title}</h3><span class="muted small">${hint}</span>
-    <${Segmented} size="sm" label="Origem do vídeo" value=${mode} onChange=${setMode} options=${[{ value: 'link', label: 'Link (YouTube/Vimeo)', icon: 'link' }, { value: 'file', label: 'Enviar arquivo', icon: 'upload' }]} />
+    ${!linkOnly && html`<${Segmented} size="sm" label="Origem do vídeo" value=${mode} onChange=${setMode} options=${[{ value: 'link', label: 'Link (YouTube/Vimeo)', icon: 'link' }, { value: 'file', label: 'Enviar arquivo', icon: 'upload' }]} />`}
     ${mode === 'link'
     ? html`<${Field} label="Endereço do vídeo" hint="Cole o link do YouTube ou Vimeo (pode ser “não listado”)."><${Input} type="url" value=${value && !value.path ? value.url : ''} placeholder="https://www.youtube.com/watch?v=…"
         onInput=${(e) => onChange(e.target.value.trim() ? { url: e.target.value.trim() } : null)} /><//>

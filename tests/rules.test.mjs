@@ -133,6 +133,20 @@ describe('cabines e conteúdo restrito', () => {
     await assertFails(getDocs(collection(as('s1'), 'stations/S1/media')));
     await assertSucceeds(getDocs(collection(as('coord'), 'stations/S1/media')));
   });
+  test('arquivos em partes (sem Storage): coordenação grava; avaliador da cabine lê; demais não', async () => {
+    const part = { i: 0, d: 'QUJD' };
+    await assertSucceeds(setDoc(doc(as('coord'), 'stations/S1/files/f1/parts/000'), part));
+    await assertSucceeds(getDoc(doc(as('a1'), 'stations/S1/files/f1/parts/000')));
+    await assertSucceeds(getDocs(collection(as('a1'), 'stations/S1/files/f1/parts')));
+    await assertFails(getDoc(doc(as('a2'), 'stations/S1/files/f1/parts/000')));
+    await assertFails(getDoc(doc(as('m1'), 'stations/S1/files/f1/parts/000')));
+    await assertFails(getDoc(doc(as('s1'), 'stations/S1/files/f1/parts/000')));
+    await assertFails(setDoc(doc(as('a1'), 'stations/S1/files/f1/parts/001'), part));
+    await assertFails(setDoc(doc(as('coord'), 'stations/S1/files/f1/parts/002'), { i: 2, d: 'x'.repeat(950001) }));
+    await assertFails(setDoc(doc(as('coord'), 'stations/S1/files/f1/parts/003'), { i: 3, d: 'QUJD', extra: 1 }));
+    await assertSucceeds(deleteDoc(doc(as('coord'), 'stations/S1/files/f1/parts/000')));
+    await assertFails(deleteDoc(doc(as('a1'), 'stations/S1/files/f1/parts/000')));
+  });
   test('checklist só para avaliador da cabine; roteiro só para o modelo; resolução só coordenação', async () => {
     await assertSucceeds(getDoc(doc(as('a1'), 'stations/S1/private/checklist')));
     await assertFails(getDoc(doc(as('a2'), 'stations/S1/private/checklist')));
