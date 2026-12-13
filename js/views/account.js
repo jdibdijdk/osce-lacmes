@@ -43,10 +43,10 @@ export function Account({ profile }) {
       </form>
     </div>
     <div class="card stack" style=${{ marginBottom: '20px' }}>
-      <h3>Aparência</h3>
+      <h2 style=${{ fontSize: '1rem' }}>Aparência</h2>
       <${Segmented} label="Tema" value=${theme} onChange=${setTheme} options=${[{ value: 'light', label: 'Claro', icon: 'sun' }, { value: 'dark', label: 'Escuro', icon: 'moon' }, { value: 'auto', label: 'Automático', icon: 'monitor' }]} />
     </div>
-    ${db.mode === 'demo' && html`<div class="card stack"><h3>Modo demonstração</h3><p class="muted" style=${{ margin: 0 }}>Os dados deste modo ficam apenas neste navegador.</p>
+    ${db.mode === 'demo' && html`<div class="card stack"><h2 style=${{ fontSize: '1rem' }}>Modo demonstração</h2><p class="muted" style=${{ margin: 0 }}>Os dados deste modo ficam apenas neste navegador.</p>
       <div><${Button} variant="danger" icon="refresh-cw" onClick=${resetDemo}>Restaurar dados de exemplo<//></div></div>`}
   </div>`;
 }

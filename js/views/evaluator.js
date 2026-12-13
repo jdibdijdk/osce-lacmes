@@ -88,7 +88,7 @@ export function EvaluatorHistory({ profile }) {
   return html`<div>
     <${PageHeader} title="Histórico" icon="history" subtitle=${`${plural(rows.length, 'avaliação enviada', 'avaliações enviadas')} por você`} />
     ${rows.length === 0 ? html`<div class="card"><${Empty} icon="history" title="Nada enviado ainda" text="As avaliações que você enviar aparecem aqui, com a nota de cada discente." /></div>`
-    : html`<div class="table-wrap"><table class="table"><thead><tr><th>Discente</th><th>Cabine</th><th>Enviada em</th><th class="num-cell">Nota</th><th></th></tr></thead><tbody>
+    : html`<div class="table-wrap"><table class="table"><thead><tr><th>Discente</th><th>Cabine</th><th>Enviada em</th><th class="num-cell">Nota</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
       ${rows.map((e) => html`<tr key=${e.id}><td><b>${e.studentName}</b></td><td>${e.stationTitle}</td><td class="muted">${fmtDateTime(e.submittedAt)}</td>
         <td class="num-cell"><span class="badge tone-lav num">${fmtScore(e.score10)}</span></td>
         <td style=${{ textAlign: 'right' }}><${Button} variant="ghost" size="sm" icon="eye" onClick=${() => setOpen(e)}>Ver checklist<//></td></tr>`)}</tbody></table></div>`}

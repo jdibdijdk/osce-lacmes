@@ -22,7 +22,12 @@ export function LiveEvaluation({ params, profile }) {
   const examId = station.data?.examId;
   const exam = useDoc(examId ? `exams/${examId}` : null);
   const evals = useCol(preview ? null : 'evaluations', { where: [['stationId', '==', sid]] });
-  const roster = useAsync(async () => (preview || !exam.data ? [] : db.getMany('users', exam.data.studentIds || [])), [exam.data?.studentIds?.join(',') || '', preview]);
+  // As regras só deixam o avaliador ler perfis de discentes → consulta por papel e filtra os da prova.
+  const roster = useAsync(async () => {
+    if (preview || !exam.data) return [];
+    const ids = new Set(exam.data.studentIds || []);
+    return (await db.list('users', { where: [['role', '==', 'discente']] })).filter((u) => ids.has(u.id));
+  }, [exam.data?.studentIds?.join(',') || '', preview]);
   const [activeId, setActiveId] = useLocalState(`osce:active:${sid}`, null);
 
   const loading = station.loading || checklist.loading || media.loading || exam.loading || evals.loading || roster.loading;
@@ -32,6 +37,9 @@ export function LiveEvaluation({ params, profile }) {
   if (!station.data) return html`<${Empty} icon="map-pin" title="Cabine não encontrada" text="Ela pode ter sido removida pela coordenação." />`;
   if (!preview && !(station.data.evaluatorIds || []).includes(profile.id)) {
     return html`<${Empty} icon="lock" title="Você não está designado para esta cabine" text="Peça à coordenação para incluir você como avaliador." />`;
+  }
+  if (!preview && exam.data?.status === 'encerrada') {
+    return html`<${Empty} icon="lock" title="Esta prova está encerrada" text="Não é possível iniciar ou alterar avaliações. Se algo precisar de correção, peça à coordenação para reabrir a ficha." />`;
   }
   if (!checklist.data?.objectives?.some((o) => o.entries?.some((e) => e.kind !== 'banner'))) {
     return html`<${Empty} icon="list-checks" title="O checklist desta cabine ainda está vazio" text="A coordenação precisa montar o checklist antes da avaliação."

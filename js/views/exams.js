@@ -171,11 +171,11 @@ function Summary({ exam, stations, roster, submitted, setTab }) {
       <${Stat} icon="trophy" tone=${exam.published ? 'peach' : 'neutral'} label="Resultados" value=${exam.published ? 'Publicados' : 'Não publicados'} />
     </div>
     <div class="grid grid-2" style=${{ alignItems: 'start' }}>
-      <div class="card stack-sm"><h3>Pronta para a prova?</h3>
+      <div class="card stack-sm"><h2 style=${{ fontSize: '1rem' }}>Pronta para a prova?</h2>
         <div class="checklist-ready">${checks.map((c) => html`<div key=${c.text} class=${`ready-item ${c.ok ? 'is-ok' : 'is-warn'}`}>
           <${Icon} name=${c.ok ? 'circle-check' : 'triangle-alert'} size=${19} /><span>${c.text}${c.soft && !c.ok ? ' (opcional)' : ''}</span>
           ${!c.ok && html`<a href=${`#/provas/${exam.id}?aba=${c.tab}`}>Resolver</a>`}</div>`)}</div></div>
-      <div class="card stack-sm"><h3>Situação da prova</h3>
+      <div class="card stack-sm"><h2 style=${{ fontSize: '1rem' }}>Situação da prova</h2>
         <${Field} label="Situação" hint="Avaliadores e modelos só veem provas que não estão em rascunho."><${Select} value=${exam.status} onChange=${(e) => setStatus(e.target.value)}
           options=${Object.entries(EXAM_STATUS).map(([value, m]) => ({ value, label: m.label }))} /><//>
         ${exam.description && html`<div><span class="mini-label">Descrição</span><p style=${{ margin: 0, whiteSpace: 'pre-wrap' }}>${exam.description}</p></div>`}
@@ -275,7 +275,7 @@ function Participants({ exam, roster, users, stations, evals }) {
     ${roster.length === 0 ? html`<div class="card"><${Empty} icon="users" title="Nenhum participante" text="Adicione os discentes que farão a prova. Eles precisam ter conta no sistema (peça para criarem a conta ou cadastre em Pessoas)."
       action=${html`<${Button} icon="user-plus" onClick=${() => setAdding(true)}>Adicionar discentes<//>`} /></div>`
     : rows.length === 0 ? html`<${Empty} compact icon="search" title="Ninguém encontrado" />`
-    : html`<div class="table-wrap"><table class="table"><thead><tr><th>Discente</th><th>Matrícula</th><th style=${{ minWidth: '200px' }}>Cabines avaliadas</th><th></th></tr></thead><tbody>
+    : html`<div class="table-wrap"><table class="table"><thead><tr><th>Discente</th><th>Matrícula</th><th style=${{ minWidth: '200px' }}>Cabines avaliadas</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
       ${rows.map((u) => { const n = subs.filter((e) => e.studentId === u.id).length; return html`<tr key=${u.id}>
         <td><div class="row" style=${{ flexWrap: 'nowrap' }}><${Avatar} name=${u.name} role="discente" size=${32} /><b>${u.name}</b></div></td>
         <td class="muted">${u.matricula || '—'}</td>

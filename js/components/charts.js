@@ -8,14 +8,14 @@ export function Histogram({ hist = [], mark, label = 'Distribuição das notas' 
   const bins = hist.length || 10;
   const markBin = mark == null ? -1 : Math.min(bins - 1, Math.floor((mark / 10) * bins));
   const total = hist.reduce((a, b) => a + b, 0);
-  return html`<figure style=${{ margin: 0 }} role="img" aria-label=${`${label}: ${hist.map((c, i) => `${i}–${i + 1}: ${c}`).join('; ')}`}>
+  return html`<div style=${{ margin: 0 }} role="img" aria-label="${`${label}: ${hist.map((c, i) => `${i}–${i + 1}: ${c}`).join('; ')}`}>
     <div class="hist" aria-hidden="true">${hist.map((c, i) => html`<div key=${i} class=${`hist-col${i === markBin ? ' is-you' : ''}`}>
       ${i === markBin && html`<span class="hist-you">você</span>`}
       <span class="hist-count">${c || ''}</span>
       <div class="hist-bar" style=${{ height: `${(c / max) * 78}%` }}></div></div>`)}</div>
     <div class="hist-axis" aria-hidden="true">${hist.map((_, i) => html`<span key=${i}>${i}–${i + 1}</span>`)}</div>
-    <figcaption class="small muted" style=${{ marginTop: '6px' }}>${total} ${total === 1 ? 'participante' : 'participantes'}</figcaption>
-  </figure>`;
+    <div class="small muted" style=${{ marginTop: '6px' }}>${total} ${total === 1 ? 'participante' : 'participantes'}</div>
+  </div>`;
 }
 
 /** Anel de progresso com a nota no centro. */

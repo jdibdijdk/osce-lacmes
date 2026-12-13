@@ -58,7 +58,7 @@ export function People({ profile, query }) {
     <${TabPanel} id=${tab}>
       <div class="toolbar"><div class="searchbox"><${Icon} name="search" size=${18} /><input class="input" type="search" placeholder="Buscar por nome, e-mail ou matrícula" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Buscar pessoas" /></div></div>
       ${list.length === 0 ? html`<div class="card"><${Empty} icon="users" title=${all.length ? 'Ninguém encontrado' : 'Nenhuma pessoa cadastrada'} text=${all.length ? 'Ajuste a busca ou o filtro de papel.' : 'Crie as contas de avaliadores e modelos para designá-los às cabines.'} /></div>`
-    : html`<div class="table-wrap"><table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Situação</th><th></th></tr></thead><tbody>
+    : html`<div class="table-wrap"><table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Situação</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
       ${list.map((u) => { const r = ROLES[u.role] || ROLES.discente; const me = u.id === profile.id; return html`<tr key=${u.id} style=${{ opacity: u.active === false ? 0.6 : 1 }}>
         <td><div class="row" style=${{ flexWrap: 'nowrap' }}><${Avatar} name=${u.name} role=${u.role} size=${34} /><div><b>${u.name}${me ? ' (você)' : ''}</b>${u.matricula && html`<div class="small muted">Matrícula ${u.matricula}</div>`}</div></div></td>
         <td class="muted">${u.email}</td>

@@ -35,7 +35,7 @@ const isActive = (item, path) => {
 };
 
 function Brand({ small }) {
-  return html`<a class="brand" href="#/" aria-label="OSCE LACMES — início">
+  return html`<a class="brand" href="#/" title="Início">
     <span class="brand-mark"><${Icon} name="stethoscope" size=${small ? 20 : 24} /></span>
     <span class="brand-name">OSCE<small>LACMES</small></span></a>`;
 }
@@ -65,7 +65,7 @@ export function Shell({ profile, path, immersive, children }) {
         </a>
         <div class="row" style=${{ justifyContent: immersive ? 'center' : 'space-between', flexWrap: 'nowrap' }}>
           ${themeBtn}
-          <${Button} variant="ghost" size="sm" icon="log-out" onClick=${logout}>Sair<//>
+          <${Button} variant="ghost" size="sm" icon="log-out" aria-label="Sair" onClick=${logout}>Sair<//>
         </div>
       </div>
     </aside>

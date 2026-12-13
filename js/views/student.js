@@ -88,8 +88,8 @@ export function StudentResult({ params, profile }) {
     </div>
 
     <div class="grid grid-2" style=${{ marginBottom: '28px' }}>
-      <div class="card"><h3 style=${{ marginBottom: '12px' }}>Distribuição das notas finais</h3><${Histogram} hist=${ov.hist} mark=${ov.score10} /></div>
-      <div class="card stack"><h3>Notas por cabine</h3>
+      <div class="card"><h2 style=${{ marginBottom: '12px', fontSize: '1rem' }}>Distribuição das notas finais</h2><${Histogram} hist=${ov.hist} mark=${ov.score10} /></div>
+      <div class="card stack"><h2 style=${{ fontSize: '1rem' }}>Notas por cabine</h2>
         ${sortBy(r.stations, 'order').map((s) => html`<div key=${s.stationId} class="bar-row" style=${{ gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,2fr) auto' }}>
           <span class="truncate" title=${s.title}>${s.title}</span>
           <${MarkLine} min=${s.stats.min} max=${s.stats.max} mean=${s.stats.mean} mine=${s.mine?.score10} />

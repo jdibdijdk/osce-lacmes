@@ -45,7 +45,7 @@ export function AuthScreen({ sessionError }) {
 
   const title = { login: 'Entrar', register: 'Criar conta de discente', reset: 'Recuperar senha' }[mode];
 
-  return html`<div class="auth">
+  return html`<main class="auth">
     <section class="auth-hero" aria-hidden="false">
       <div class="brand" style=${{ padding: 0 }}><span class="brand-mark"><${Icon} name="stethoscope" size=${26} /></span><span class="brand-name">OSCE<small>LACMES</small></span></div>
       <h1>Provas práticas organizadas, do checklist à devolutiva.</h1>
@@ -94,5 +94,5 @@ export function AuthScreen({ sessionError }) {
         ${db.mode === 'firebase' && db.emulator && html`<div class="form-info"><${Icon} name="flask-conical" size=${18} /><span>Conectado ao emulador local do Firebase.</span></div>`}
       </div>
     </section>
-  </div>`;
+  </main>`;
 }

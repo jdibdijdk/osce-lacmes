@@ -145,7 +145,7 @@ function ItemCard({ e, number, onChange, tools }) {
     <div class="ed-levels">
       ${['a', 'p', 'i'].map((lv) => {
     const m = LEVEL_META[lv]; const off = lv === 'p' && e.partial === false;
-    return html`<div key=${lv} class=${`ed-level tone-${m.tone}`} style=${{ opacity: off ? 0.55 : 1 }}>
+    return html`<div key=${lv} class=${`ed-level tone-${m.tone}`} style=${off ? { filter: 'saturate(.4)', borderStyle: 'dashed', borderColor: 'var(--t-accent)' } : undefined}>
           <div class="row-between"><strong class="row" style=${{ gap: '6px' }}><${Icon} name=${m.icon} size=${16} />${m.label}</strong>
             ${lv === 'p' && html`<label class="check small"><input type="checkbox" checked=${e.partial !== false} onChange=${(ev) => onChange({ partial: ev.target.checked })} aria-label="Usar o nível parcial" /><span class="check-box"><${Icon} name="check" size=${14} stroke=${3.2} /></span><span class="check-text">usar</span></label>`}</div>
           <${Field} label="Pontos"><input class="input input-sm" type="number" min="0" step="0.05" disabled=${off} value=${e.pts?.[lv] ?? 0} onInput=${(ev) => setPts(lv, ev.target.value)} /><//>

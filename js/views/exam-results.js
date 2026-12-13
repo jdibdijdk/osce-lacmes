@@ -106,7 +106,7 @@ export function ExamResults({ exam, stations, evals, roster }) {
         <td class="num-cell">${rankOf(s) ?? '—'}</td></tr>`; })}</tbody></table></div>
 
     <div class="card stack">
-      <div class="row-between"><h3>Estatísticas por cabine</h3>
+      <div class="row-between"><h2 style=${{ fontSize: '1rem' }}>Estatísticas por cabine</h2>
         <${Select} class="input-sm" style=${{ width: 'auto', maxWidth: '320px' }} aria-label="Escolher cabine" value=${st.id} onChange=${(e) => setSel(e.target.value)}
           options=${stations.map((s, i) => ({ value: s.id, label: `${i + 1}. ${s.title}` }))} /></div>
       ${sa.n === 0 ? html`<${Empty} compact icon="chart-column" title="Sem avaliações enviadas nesta cabine" />` : html`

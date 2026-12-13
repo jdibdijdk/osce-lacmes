@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Arquivos enviados pelo app ficam em osce/{provaId}/{cabineId}/{arquivo}.
+// Quem escreve é a coordenação (papel lido do Firestore); qualquer pessoa autenticada lê.
+// As URLs de download também carregam um token aleatório, então não são adivinháveis.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isCoord() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'coordenador'
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get('active', true) != false;
+    }
+
+    match /osce/{exam}/{station}/{file} {
+      allow read: if request.auth != null;
+      allow write: if isCoord()
+        && request.resource != null
+        && request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|audio/.*|video/.*|application/pdf');
+      allow delete: if isCoord();
+    }
+  }
+}
